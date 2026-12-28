@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0c0c0e;
+  --color-surface: #16161a;
+  --color-surface-2: #1c1c21;
+  --color-border: #2e2e34;
+  --color-clancy-red: #d62b24;
+  --color-clancy-red-dark: #961e1a;
+  --color-clancy-yellow: #f4d23c;
+  --color-ink: #f2f2f2;
+  --color-muted: #a3a3aa;
+  --color-dim: #6e6e77;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-clancy-yellow);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.ticket-notch {
+  background-image: linear-gradient(135deg, #1b1b20 0%, #3a1919 100%);
+  position: relative;
+}
+
+.ticket-notch::before,
+.ticket-notch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: #0c0c0e;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.ticket-notch::before {
+  left: -12px;
+}
+
+.ticket-notch::after {
+  right: -12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
