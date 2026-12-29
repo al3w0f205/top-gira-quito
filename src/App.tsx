@@ -31,8 +31,19 @@ interface CartItem {
 
 export function App() {
   const [page, setPage] = useState<PageId>('inicio');
+  const [isExiting, setIsExiting] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  const navigateWithFade = (next: PageId) => {
+    if (next === page) return;
+    setIsExiting(true);
+    window.setTimeout(() => {
+      setPage(next);
+      setIsExiting(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 160);
+  };
 
   const addToCart = (product: MerchProduct, size: string) => {
     const key = `${product.id}-${size}`;
@@ -56,17 +67,20 @@ export function App() {
     <div className="flex min-h-screen flex-col bg-[#0c0c0e] text-[#f2f2f2]">
       <Header
         activePage={page}
-        onNavigate={setPage}
+        onNavigate={navigateWithFade}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main className="flex-1">
+      <main
+        key={page}
+        className={`flex-1 ${isExiting ? 'anim-fade-out' : 'anim-fade-in'}`}
+      >
         {page === 'inicio' && (
           <section className="relative overflow-hidden">
             {/* Poster-style Hero grounded in Figma Clancy identity */}
             <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-18">
-              <div className="border-l-4 border-[#d62b24] pl-5 sm:pl-7">
+              <div className="anim-fade-in anim-stagger-1 border-l-4 border-[#d62b24] pl-5 sm:pl-7">
                 <p className="text-sm font-semibold text-[#f4d23c] sm:text-base">
                   Quedan {TOTAL_AVAILABLE} entradas disponibles en preventa
                 </p>
@@ -78,12 +92,12 @@ export function App() {
                 </p>
               </div>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#d4d4d8] sm:text-lg">
+              <p className="anim-fade-in anim-stagger-2 mt-6 max-w-xl text-base leading-relaxed text-[#d4d4d8] sm:text-lg">
                 Una sola fecha en Ecuador. Elige tu zona directo en el mapa del Coliseo General
                 Rumiñahui y asegura tus entradas en menos de 60 segundos.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold text-[#f2f2f2]">
+              <div className="anim-fade-in anim-stagger-2 mt-6 flex flex-wrap gap-3 text-sm font-semibold text-[#f2f2f2]">
                 <span className="inline-flex items-center gap-2 rounded-lg border border-[#2e2e34] bg-[#16161a] px-3.5 py-2">
                   <Calendar className="h-4 w-4 text-[#f4d23c]" />
                   {EVENT_INFO.date}
@@ -94,17 +108,17 @@ export function App() {
                 </span>
               </div>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="anim-fade-in anim-stagger-3 mt-8 flex flex-col gap-3 sm:flex-row">
                 <button
-                  onClick={() => setPage('comprar')}
-                  className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[#d62b24] px-8 text-lg font-extrabold text-white transition hover:bg-[#b9231d]"
+                  onClick={() => navigateWithFade('comprar')}
+                  className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[#d62b24] px-8 text-lg font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#b9231d] active:scale-[0.98]"
                 >
                   <Ticket className="h-5 w-5" />
                   Comprar entradas
                 </button>
                 <button
-                  onClick={() => setPage('discografia')}
-                  className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#2e2e34] bg-[#16161a] px-7 text-base font-bold text-[#f2f2f2] transition hover:border-[#f4d23c]"
+                  onClick={() => navigateWithFade('discografia')}
+                  className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#2e2e34] bg-[#16161a] px-7 text-base font-bold text-[#f2f2f2] transition duration-200 hover:-translate-y-0.5 hover:border-[#f4d23c] active:scale-[0.98]"
                 >
                   <Disc3 className="h-5 w-5 text-[#f4d23c]" />
                   Explorar discografía
@@ -112,10 +126,10 @@ export function App() {
               </div>
 
               {/* Clean section links strip */}
-              <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-[#2e2e34] bg-[#2e2e34] sm:grid-cols-3">
+              <div className="anim-fade-in anim-stagger-4 mt-14 grid gap-px overflow-hidden rounded-xl border border-[#2e2e34] bg-[#2e2e34] sm:grid-cols-3">
                 <button
-                  onClick={() => setPage('discografia')}
-                  className="bg-[#16161a] p-5 text-left transition hover:bg-[#1c1c21]"
+                  onClick={() => navigateWithFade('discografia')}
+                  className="bg-[#16161a] p-5 text-left transition duration-200 hover:bg-[#1c1c21]"
                 >
                   <Disc3 className="h-5 w-5 text-[#f4d23c]" />
                   <h2 className="font-display mt-3 text-2xl text-white">Discografía</h2>
@@ -124,8 +138,8 @@ export function App() {
                   </p>
                 </button>
                 <button
-                  onClick={() => setPage('tienda')}
-                  className="bg-[#16161a] p-5 text-left transition hover:bg-[#1c1c21]"
+                  onClick={() => navigateWithFade('tienda')}
+                  className="bg-[#16161a] p-5 text-left transition duration-200 hover:bg-[#1c1c21]"
                 >
                   <ShoppingBag className="h-5 w-5 text-[#d62b24]" />
                   <h2 className="font-display mt-3 text-2xl text-white">Tienda de merch</h2>
@@ -134,8 +148,8 @@ export function App() {
                   </p>
                 </button>
                 <button
-                  onClick={() => setPage('club')}
-                  className="bg-[#16161a] p-5 text-left transition hover:bg-[#1c1c21]"
+                  onClick={() => navigateWithFade('club')}
+                  className="bg-[#16161a] p-5 text-left transition duration-200 hover:bg-[#1c1c21]"
                 >
                   <Users className="h-5 w-5 text-[#f4d23c]" />
                   <h2 className="font-display mt-3 text-2xl text-white">Club de fans</h2>
@@ -148,7 +162,7 @@ export function App() {
           </section>
         )}
 
-        {page === 'comprar' && <PurchaseFlow onExit={() => setPage('inicio')} />}
+        {page === 'comprar' && <PurchaseFlow onExit={() => navigateWithFade('inicio')} />}
         {page === 'discografia' && <DiscographySection />}
         {page === 'tienda' && <MerchSection onAddToCart={addToCart} />}
         {page === 'club' && <FanClubSection />}
@@ -159,12 +173,15 @@ export function App() {
       {/* Cart Drawer */}
       {cartOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+          className="anim-backdrop fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Carrito de tienda"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCartOpen(false);
+          }}
         >
-          <div className="flex h-full w-full max-w-sm flex-col border-l border-[#2e2e34] bg-[#16161a] p-5">
+          <div className="anim-drawer flex h-full w-full max-w-sm flex-col border-l border-[#2e2e34] bg-[#16161a] p-5">
             <div className="flex items-center justify-between border-b border-[#222228] pb-4">
               <h2 className="font-display text-2xl text-white">CARRITO ({cartCount})</h2>
               <button

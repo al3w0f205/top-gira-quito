@@ -5,6 +5,9 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  DoorOpen,
+  Mail,
+  MapPin,
   Minus,
   Plus,
   RefreshCw,
@@ -38,8 +41,17 @@ interface PaymentForm {
   cvv: string;
 }
 
+const GATE_BY_ZONE: Record<ZoneId, string> = {
+  'pista-frontal': 'Acceso Pista Norte · Calle Ladrón de Guevara',
+  'pista-posterior': 'Acceso Pista Centro · Av. Toledo',
+  'butaca-lateral': 'Puerta Lateral Este / Oeste',
+  tribuna: 'Puerta Principal Sur · Av. Ladrón de Guevara',
+  general: 'Acceso General Exterior',
+};
+
 export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
   const [step, setStep] = useState<Step>(1);
+  const [stepExiting, setStepExiting] = useState(false);
   const [selectedZoneId, setSelectedZoneId] = useState<ZoneId>('tribuna');
   const [quantity, setQuantity] = useState<number>(2);
   const [secondsLeft, setSecondsLeft] = useState<number>(EVENT_INFO.reservationSeconds);
@@ -111,6 +123,16 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
 
   const isFormValid = Object.keys(formErrors).length === 0;
 
+  const goToStep = (next: Step) => {
+    if (next === step) return;
+    setStepExiting(true);
+    window.setTimeout(() => {
+      setStep(next);
+      setStepExiting(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 150);
+  };
+
   const handleSelectZone = (zoneId: ZoneId) => {
     const z = ZONES.find((item) => item.id === zoneId);
     if (!z) return;
@@ -123,8 +145,7 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
     setSelectedZoneId(zoneId);
     // Keep existing quantity capped to stock/max (matching Figma section 16)
     setQuantity((prev) => Math.min(Math.max(1, prev), z.maxPerOrder, z.available));
-    setStep(2);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToStep(2);
   };
 
   const handleBack = () => {
@@ -135,7 +156,7 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
     if (step === 1) {
       onExit();
     } else {
-      setStep((s) => (s - 1) as Step);
+      goToStep((step - 1) as Step);
     }
   };
 
@@ -327,25 +348,46 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
 
         {/* CONFIRMED ORDER */}
         {confirmedOrder && errorState === 'none' && (
-          <div className="mx-auto max-w-2xl">
-            <div className="rounded-3xl border border-[#2e2e34] bg-[#16161a] p-6 text-center sm:p-8">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f4d23c] text-[#0c0c0e]">
-                <CheckCircle2 className="h-9 w-9" />
-              </div>
-              <h1 className="font-display mt-4 text-4xl text-white sm:text-5xl">
-                ¡COMPRA CONFIRMADA!
-              </h1>
-              <p className="mt-2 text-sm text-[#a3a3aa]">
-                Código de reserva:{' '}
-                <span className="rounded-md bg-[#1c1c21] px-2.5 py-1 font-mono font-bold text-[#f4d23c]">
-                  {confirmedOrder}
-                </span>
-              </p>
-
-              <div className="mt-6 text-left">
-                <VenueMap selectedZone={selectedZoneId} compact />
+          <div className="anim-fade-in mx-auto max-w-2xl">
+            <div className="rounded-3xl border border-[#2e2e34] bg-[#16161a] p-6 sm:p-8">
+              <div className="text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f4d23c] text-[#0c0c0e]">
+                  <CheckCircle2 className="h-9 w-9" />
+                </div>
+                <h1 className="font-display mt-4 text-4xl text-white sm:text-5xl">
+                  ¡COMPRA CONFIRMADA!
+                </h1>
+                <p className="mt-2 text-sm text-[#a3a3aa]">
+                  Código de reserva:{' '}
+                  <span className="rounded-md bg-[#1c1c21] px-2.5 py-1 font-mono font-bold text-[#f4d23c]">
+                    {confirmedOrder}
+                  </span>
+                </p>
               </div>
 
+              {/* QR + Zone info row */}
+              <div className="mt-6 grid gap-4 sm:grid-cols-[150px_1fr]">
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-[#2e2e34] bg-white p-3 text-center">
+                  <SimulatedQR code={confirmedOrder} />
+                  <p className="mt-1.5 text-[10px] font-bold tracking-wide text-[#0c0c0e] uppercase">
+                    {confirmedOrder}
+                  </p>
+                  <p className="text-[9px] text-[#52525b]">Escanea en el ingreso</p>
+                </div>
+
+                <div className="flex flex-col justify-between gap-3">
+                  <VenueMap selectedZone={selectedZoneId} compact />
+                  <div className="flex items-center gap-2 rounded-xl border border-[#2e2e34] bg-[#0c0c0e] px-3.5 py-2.5 text-xs text-[#d4d4d8]">
+                    <DoorOpen className="h-4 w-4 shrink-0 text-[#f4d23c]" />
+                    <span>
+                      <strong className="text-white">Puerta recomendada:</strong>{' '}
+                      {GATE_BY_ZONE[selectedZoneId]}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Summary */}
               <div className="mt-4 rounded-2xl border border-[#2e2e34] bg-[#0c0c0e] p-4 text-left text-sm">
                 <div className="flex justify-between py-1.5">
                   <span className="text-[#a3a3aa]">Localidad</span>
@@ -358,6 +400,12 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5">
+                  <span className="text-[#a3a3aa]">Titular</span>
+                  <span className="font-semibold text-white">
+                    {form.fullName || 'Fan registrado'}
+                  </span>
+                </div>
+                <div className="flex justify-between py-1.5">
                   <span className="text-[#a3a3aa]">Evento</span>
                   <span className="font-semibold text-white">{EVENT_INFO.date}</span>
                 </div>
@@ -367,16 +415,64 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
                 </div>
               </div>
 
+              {/* How to get your tickets */}
+              <div className="mt-5 rounded-2xl border border-[#2e2e34] bg-[#0c0c0e] p-5">
+                <h2 className="text-sm font-extrabold tracking-wide text-[#f4d23c] uppercase">
+                  ¿Cómo obtener tus entradas?
+                </h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <div className="flex gap-3">
+                    <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#d62b24]" />
+                    <div>
+                      <p className="text-xs font-bold text-white">1. Entrada digital</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#a3a3aa]">
+                        Enviamos tus e-tickets PDF con código QR a{' '}
+                        <strong className="text-[#e4e4e7]">
+                          {form.email || 'tu correo'}
+                        </strong>
+                        . Revisa bandeja de entrada o spam.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#f4d23c]" />
+                    <div>
+                      <p className="text-xs font-bold text-white">2. Retiro físico opcional</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#a3a3aa]">
+                        Presenta tu cédula ({form.idNumber || 'titular'}) y el código{' '}
+                        <strong className="text-[#e4e4e7]">{confirmedOrder}</strong> en boletería
+                        del Coliseo (lun–sáb, 10:00–18:00).
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#d62b24]" />
+                    <div>
+                      <p className="text-xs font-bold text-white">3. Día del concierto</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#a3a3aa]">
+                        Puertas abren <strong className="text-[#e4e4e7]">17:30</strong> · Show{' '}
+                        <strong className="text-[#e4e4e7]">20:00</strong>. Llega 60 min antes con
+                        batería cargada o comprobante impreso.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-4 border-t border-[#222228] pt-3 text-[11px] text-[#8a8a92]">
+                  Las entradas son nominales y válidas para un solo escaneo. No compartas tu código
+                  QR en redes sociales. Proyecto académico de la UDLA (comprobante simulado).
+                </p>
+              </div>
+
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 <button
                   onClick={() => window.print()}
-                  className="min-h-[48px] rounded-xl bg-[#d62b24] px-6 font-bold text-white hover:bg-[#b9231d]"
+                  className="min-h-[48px] rounded-xl bg-[#d62b24] px-6 font-bold text-white transition hover:bg-[#b9231d]"
                 >
-                  Imprimir comprobante
+                  Imprimir / Guardar PDF
                 </button>
                 <button
                   onClick={onExit}
-                  className="min-h-[48px] rounded-xl border border-[#2e2e34] bg-[#1c1c21] px-6 font-bold text-[#f2f2f2]"
+                  className="min-h-[48px] rounded-xl border border-[#2e2e34] bg-[#1c1c21] px-6 font-bold text-[#f2f2f2] transition hover:border-[#f4d23c]"
                 >
                   Volver al inicio
                 </button>
@@ -387,7 +483,11 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
 
         {/* STEP 1: ELIGE TU ZONA (MAPA) */}
         {errorState === 'none' && !confirmedOrder && step === 1 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
+          <div
+            className={`grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start ${
+              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
+            }`}
+          >
             <div className="text-center">
               <h1 className="font-display text-5xl tracking-wide text-white sm:text-6xl">
                 ELIGE TU ZONA
@@ -444,7 +544,11 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
 
         {/* STEP 2: ¿CUÁNTAS ENTRADAS? */}
         {errorState === 'none' && !confirmedOrder && step === 2 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div
+            className={`grid gap-8 lg:grid-cols-[1fr_360px] ${
+              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
+            }`}
+          >
             <div className="space-y-6">
               <div>
                 <h1 className="font-display text-5xl text-white sm:text-6xl">
@@ -525,17 +629,18 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
               iva={iva}
               totalFinal={totalFinal}
               ctaLabel="Continuar"
-              onCta={() => {
-                setStep(3);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onCta={() => goToStep(3)}
             />
           </div>
         )}
 
         {/* STEP 3: REVISA TU PEDIDO (con mini-mapa resaltado!) */}
         {errorState === 'none' && !confirmedOrder && step === 3 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div
+            className={`grid gap-8 lg:grid-cols-[1fr_360px] ${
+              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
+            }`}
+          >
             <div className="space-y-5">
               <h1 className="font-display text-5xl text-white sm:text-6xl">REVISA TU PEDIDO</h1>
 
@@ -546,7 +651,7 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
                     {selectedZone.name.toUpperCase()}
                   </h2>
                   <button
-                    onClick={() => setStep(1)}
+                    onClick={() => goToStep(1)}
                     className="min-h-[48px] shrink-0 rounded-xl bg-[#1c1c21] px-5 text-sm font-extrabold text-[#f2f2f2] transition hover:bg-[#2a2a32]"
                   >
                     Cambiar
@@ -560,7 +665,7 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
                     {quantity} {quantity === 1 ? 'entrada' : 'entradas'}
                   </p>
                   <button
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(2)}
                     className="min-h-[48px] shrink-0 rounded-xl bg-[#1c1c21] px-5 text-sm font-extrabold text-[#f2f2f2] transition hover:bg-[#2a2a32]"
                   >
                     Cambiar
@@ -600,17 +705,20 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
               iva={iva}
               totalFinal={totalFinal}
               ctaLabel="Ir a pagar"
-              onCta={() => {
-                setStep(4);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onCta={() => goToStep(4)}
             />
           </div>
         )}
 
         {/* STEP 4: PAGO */}
         {errorState === 'none' && !confirmedOrder && step === 4 && (
-          <form onSubmit={handleOpenConfirm} className="grid gap-8 lg:grid-cols-[1fr_360px]" noValidate>
+          <form
+            onSubmit={handleOpenConfirm}
+            className={`grid gap-8 lg:grid-cols-[1fr_360px] ${
+              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
+            }`}
+            noValidate
+          >
             <div className="space-y-6">
               <div>
                 <h1 className="font-display text-5xl text-white sm:text-6xl">DATOS DE PAGO</h1>
@@ -720,12 +828,12 @@ export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
       {/* Confirm before paying modal (Nielsen #5 Error Prevention) */}
       {showConfirmModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="anim-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-modal-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-[#2e2e34] bg-[#16161a] p-6 shadow-2xl">
+          <div className="anim-modal w-full max-w-md rounded-3xl border border-[#2e2e34] bg-[#16161a] p-6 shadow-2xl">
             <div className="flex items-center gap-2 text-[#f4d23c]">
               <ShieldCheck className="h-5 w-5" />
               <span className="text-xs font-bold tracking-wider uppercase">Confirmación final</span>
@@ -897,5 +1005,28 @@ function InputField({
         </p>
       )}
     </div>
+  );
+}
+
+function SimulatedQR({ code }: { code: string }) {
+  const seed = code.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 13);
+  const cells: React.ReactElement[] = [];
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      const inFinder =
+        (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
+      const fill = inFinder || ((r * 31 + c * 17 + seed) % 3 === 0);
+      if (fill) {
+        cells.push(
+          <rect key={`${r}-${c}`} x={c * 8 + 6} y={r * 8 + 6} width="7" height="7" rx="1" fill="#0c0c0e" />,
+        );
+      }
+    }
+  }
+  return (
+    <svg viewBox="0 0 100 100" className="h-24 w-24" role="img" aria-label={`Código QR de reserva ${code}`}>
+      <rect width="100" height="100" fill="#ffffff" />
+      {cells}
+    </svg>
   );
 }

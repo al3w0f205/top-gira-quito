@@ -37,6 +37,95 @@
   letter-spacing: 0.02em;
 }
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.anim-fade-in {
+  animation: fadeInUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fade-out {
+  animation: fadeOut 0.17s ease-in both;
+}
+
+.anim-backdrop {
+  animation: backdropIn 0.22s ease-out both;
+}
+
+.anim-modal {
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-drawer {
+  animation: drawerSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-stagger-1 { animation-delay: 0.04s; }
+.anim-stagger-2 { animation-delay: 0.1s; }
+.anim-stagger-3 { animation-delay: 0.16s; }
+.anim-stagger-4 { animation-delay: 0.22s; }
+
 .ticket-notch {
   background-image: linear-gradient(135deg, #1b1b20 0%, #3a1919 100%);
   position: relative;

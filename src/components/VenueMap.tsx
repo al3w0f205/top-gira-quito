@@ -267,13 +267,13 @@ export function VenueMap({ selectedZone, onSelectZone, compact = false }: VenueM
           {...interactive('tribuna')}
         />
         <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="190" y="294" fill="#f2f2f2" fontSize="14" fontWeight="700">
+          <text x="190" y="287" fill="#f2f2f2" fontSize="13.5" fontWeight="700">
             Tribuna Clancy
           </text>
-          <text x="190" y="317" fill="#f2f2f2" fontSize="22" fontWeight="900">
+          <text x="190" y="308" fill="#f2f2f2" fontSize="20" fontWeight="900">
             $80
           </text>
-          <text x="190" y="330" fill="#e5e5e7" fontSize="11" fontWeight="600">
+          <text x="190" y="323" fill="#e5e5e7" fontSize="10.5" fontWeight="600">
             Quedan 24
           </text>
         </g>

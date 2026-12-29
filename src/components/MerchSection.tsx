@@ -29,24 +29,30 @@ export function MerchSection({ onAddToCart }: MerchSectionProps) {
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {MERCH_PRODUCTS.map((p) => {
+        {MERCH_PRODUCTS.map((p, idx) => {
           const activeSize = selectedSizes[p.id] ?? p.sizes[0];
           const justAdded = addedId === p.id;
           return (
             <article
               key={p.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#2e2e34] bg-[#16161a]"
+              className={`anim-fade-in flex flex-col overflow-hidden rounded-2xl border border-[#2e2e34] bg-[#16161a] transition duration-200 hover:-translate-y-1 hover:border-[#f4d23c]/60 anim-stagger-${idx + 1}`}
             >
               <div
-                className="relative flex h-44 flex-col justify-between p-4"
+                className="relative flex h-44 flex-col justify-between overflow-hidden p-4"
                 style={{
-                  background: `linear-gradient(135deg, #0c0c0e 15%, ${p.accent} 160%)`,
+                  background: `linear-gradient(135deg, #0c0c0e 15%, ${p.accent} 175%)`,
                 }}
               >
-                <span className="w-fit rounded-md bg-black/50 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#f4d23c] uppercase">
+                <span className="relative z-10 w-fit rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#f4d23c] uppercase">
                   {p.tag}
                 </span>
-                <p className="font-display text-3xl leading-none text-white">
+
+                {/* Clean product silhouette illustration */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-85">
+                  <ProductArt id={p.id} accent={p.accent} />
+                </div>
+
+                <p className="relative z-10 font-display text-2xl leading-none text-white drop-shadow">
                   {p.category.toUpperCase()}
                 </p>
               </div>
@@ -109,5 +115,71 @@ export function MerchSection({ onAddToCart }: MerchSectionProps) {
         })}
       </div>
     </section>
+  );
+}
+
+function ProductArt({ id, accent }: { id: string; accent: string }) {
+  if (id === 'hoodie-clancy') {
+    return (
+      <svg viewBox="0 0 120 120" className="h-28 w-28" aria-hidden="true">
+        <path
+          d="M42 24 C42 14 78 14 78 24 L98 38 L108 74 L90 80 L84 56 L84 102 L36 102 L36 56 L30 80 L12 74 L22 38 Z"
+          fill="#16161a"
+          stroke={accent}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path d="M52 24 L52 44 M68 24 L68 44" stroke="#f4d23c" strokeWidth="2" strokeLinecap="round" />
+        <text x="60" y="70" textAnchor="middle" fill="#f2f2f2" fontSize="11" fontWeight="900">
+          CLANCY
+        </text>
+        <text x="60" y="83" textAnchor="middle" fill="#f4d23c" fontSize="8" fontWeight="700">
+          UIO · 2027
+        </text>
+      </svg>
+    );
+  }
+  if (id === 'tee-reencuentro') {
+    return (
+      <svg viewBox="0 0 120 120" className="h-28 w-28" aria-hidden="true">
+        <path
+          d="M40 24 Q60 36 80 24 L104 38 L94 60 L82 54 L82 100 L38 100 L38 54 L26 60 L16 38 Z"
+          fill="#16161a"
+          stroke={accent}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <rect x="47" y="48" width="26" height="32" rx="2" fill="#d62b24" />
+        <text x="60" y="68" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="900">
+          TØP
+        </text>
+      </svg>
+    );
+  }
+  if (id === 'vinilo-clancy') {
+    return (
+      <svg viewBox="0 0 120 120" className="h-28 w-28" aria-hidden="true">
+        <rect x="18" y="24" width="60" height="72" rx="4" fill="#16161a" stroke="#f4d23c" strokeWidth="2" />
+        <circle cx="72" cy="60" r="34" fill="#991b1b" stroke="#f2f2f2" strokeWidth="1.5" opacity="0.95" />
+        <circle cx="72" cy="60" r="24" fill="none" stroke="white" strokeWidth="0.6" opacity="0.25" />
+        <circle cx="72" cy="60" r="16" fill="none" stroke="white" strokeWidth="0.6" opacity="0.25" />
+        <circle cx="72" cy="60" r="10" fill="#f4d23c" />
+        <circle cx="72" cy="60" r="3" fill="#0c0c0e" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 120 120" className="h-28 w-28" aria-hidden="true">
+      <path
+        d="M28 68 C28 38 92 38 92 68 L98 74 L22 74 Z"
+        fill="#16161a"
+        stroke={accent}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path d="M22 74 Q60 92 108 78 L98 72 Z" fill="#1c1c21" stroke={accent} strokeWidth="2" />
+      <rect x="52" y="50" width="16" height="14" rx="2" fill="#d62b24" />
+      <path d="M56 54v6M64 54l-3 6" stroke="#f4d23c" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }
