@@ -1,181 +1,94 @@
 import { useEffect, useRef, useState } from 'react';
-import { Disc3, Pause, Play, Volume2 } from 'lucide-react';
-import { ALBUMS } from '../data/tourData';
+import { Pause, Play } from 'lucide-react';
+import { ALBUMS, type Album } from '../data/tourData';
 
-export function DiscographySection() {
-  const [selectedAlbumId, setSelectedAlbumId] = useState(ALBUMS[0].id);
-  const [playingTrack, setPlayingTrack] = useState<string | null>(null);
-  const [previewSeconds, setPreviewSeconds] = useState(0);
-  const timerRef = useRef<number | null>(null);
+interface DiscographySectionProps { onDetailChange?: (open: boolean) => void; detailExitKey?: number; }
 
-  const album = ALBUMS.find((a) => a.id === selectedAlbumId) ?? ALBUMS[0];
+export function DiscographySection({ onDetailChange, detailExitKey = 0 }: DiscographySectionProps) {
+  const [selected, setSelected] = useState<Album | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const timer = useRef<number | null>(null);
+  const track = selected?.tracks[0];
 
+  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
   useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
-    };
-  }, []);
-
-  const stopPreview = () => {
-    if (timerRef.current) window.clearInterval(timerRef.current);
-    timerRef.current = null;
-    setPlayingTrack(null);
-    setPreviewSeconds(0);
+    if (detailExitKey > 0) {
+      setSelected(null);
+      setPlaying(false);
+      setSeconds(0);
+    }
+  }, [detailExitKey]);
+  const openAlbum = (album: Album) => {
+    setSelected(album);
+    onDetailChange?.(true);
   };
-
-  const togglePreview = (trackTitle: string) => {
-    if (playingTrack === trackTitle) {
-      stopPreview();
+  const togglePreview = () => {
+    if (!track) return;
+    if (playing) {
+      if (timer.current) window.clearInterval(timer.current);
+      timer.current = null;
+      setPlaying(false);
       return;
     }
-    stopPreview();
-    setPlayingTrack(trackTitle);
-    setPreviewSeconds(1);
-    timerRef.current = window.setInterval(() => {
-      setPreviewSeconds((s) => {
-        if (s >= 30) {
-          stopPreview();
-          return 0;
-        }
-        return s + 1;
-      });
-    }, 1000);
+    setPlaying(true);
+    timer.current = window.setInterval(() => setSeconds((value) => {
+      if (value >= 29) {
+        if (timer.current) window.clearInterval(timer.current);
+        timer.current = null;
+        setPlaying(false);
+        return 30;
+      }
+      return value + 1;
+    }), 1000);
   };
 
+  if (selected) {
+    return (
+      <section className="mx-auto grid min-h-[calc(100svh-56px)] max-w-[1440px] gap-7 px-5 py-7 md:min-h-[820px] md:grid-cols-[560px_1fr] md:items-center md:gap-[100px] md:px-[80px] md:py-0">
+        <div className="relative aspect-square max-h-[600px] overflow-hidden bg-[#16161a]">
+          <img src={selected.cover} alt={`Portada de ${selected.title}`} className="h-full w-full object-cover" />
+        </div>
+        <div className="max-w-[620px]">
+          <p className="text-lg font-bold text-[#f4d23c]">{selected.year} · {selected.trackCount ?? selected.tracks.length} canciones</p>
+          <h1 className="font-display mt-2 text-5xl leading-none text-white md:text-[72px]">{selected.title.toUpperCase()}</h1>
+          <div className="mt-8 divide-y divide-[#2e2e34]">
+            {selected.tracks.slice(0, 4).map((item, index) => (
+              <div key={item.title} className={`flex min-h-[62px] items-center justify-between gap-4 ${index === 0 ? 'text-white' : 'text-[#a3a3aa]'}`}>
+                <div className="flex items-center gap-4"><span className="w-5 text-sm">{index + 1}</span><span className="font-bold">{item.title}</span></div>
+                {index === 0 && <span className="text-sm text-[#f4d23c]">{playing ? 'Sonando' : 'Vista previa'}</span>}
+              </div>
+            ))}
+          </div>
+          <button onClick={togglePreview} className="mt-7 flex h-[60px] w-full items-center justify-center gap-3 rounded-[14px] bg-[#d62b24] text-base font-extrabold text-white md:w-[350px]">
+            {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+            {playing ? `Pausar ${track?.title}` : `Escuchar ${track?.title}`}
+            <span className="ml-1 text-sm text-white/75">{seconds ? `0:${String(30 - seconds).padStart(2, '0')}` : '0:30'}</span>
+          </button>
+          <p className="mt-3 text-xs text-[#8a8a92]">Vista previa simulada, sin audio. Se detiene a los 30 segundos.</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8">
-        <h1 className="font-display text-5xl text-white sm:text-6xl">DISCOGRAFÍA</h1>
-        <p className="mt-2 max-w-xl text-sm text-[#a3a3aa] sm:text-base">
-          Explora los álbumes y reproduce una vista previa simulada de máximo 30 segundos por
-          canción (uso académico sin audio protegido).
-        </p>
-      </div>
-
-      {/* Album selector */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {ALBUMS.map((item) => {
-          const active = item.id === album.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => {
-                setSelectedAlbumId(item.id);
-                stopPreview();
-              }}
-              className={`group flex min-h-[120px] flex-col justify-between rounded-2xl border p-4 text-left transition ${
-                active
-                  ? 'border-[#f4d23c] bg-[#1c1c21]'
-                  : 'border-[#2e2e34] bg-[#16161a] hover:border-[#d62b24]'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <Disc3
-                  className="h-7 w-7 transition group-hover:rotate-45"
-                  style={{ color: item.accent }}
-                />
-                <span className="rounded-md bg-[#0c0c0e] px-2 py-0.5 text-xs font-bold text-[#a3a3aa]">
-                  {item.year}
-                </span>
-              </div>
-              <div className="mt-4">
-                <p className="font-display text-2xl text-white">{item.title.toUpperCase()}</p>
-                <p className="text-xs text-[#a3a3aa]">{item.tracks.length} canciones</p>
-              </div>
+      <section className="relative mx-auto min-h-[934px] max-w-[1440px] px-5 py-7 sm:px-8 md:min-h-[820px] md:px-20 md:py-0">
+      <div className="grid gap-8 md:grid-cols-[460px_1fr] md:items-start md:gap-[60px]">
+        <div className="md:self-start md:pt-[84px]">
+          <h1 className="font-display text-5xl leading-[0.95] text-white md:text-[76px]">DISCOGRAFÍA</h1>
+          <p className="mt-5 max-w-[330px] text-base font-semibold leading-6 text-[#f2f2f2] md:mt-[68px] md:text-[22px] md:leading-[27px]">Toca un disco para ver sus canciones y una vista previa.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:mt-[76px] md:grid-cols-[repeat(3,240px)] md:gap-x-4 md:gap-y-[30px]">
+          {ALBUMS.map((album) => (
+            <button key={album.id} onClick={() => openAlbum(album)} className="group w-full text-left">
+              <img src={album.cover} alt={`Portada de ${album.title}`} className="aspect-square w-full object-cover md:h-[240px] md:w-[240px]" />
+              <p className="mt-2 text-base font-extrabold leading-5 text-[#f2f2f2] md:mt-[10px] md:text-[19px] md:leading-[23px]">{album.title}</p>
+              <p className="mt-0.5 text-sm font-semibold text-[#f4d23c] md:mt-1 md:text-base">{album.year}</p>
             </button>
-          );
-        })}
-      </div>
-
-      {/* Selected album detail */}
-      <div className="mt-8 grid gap-6 rounded-3xl border border-[#2e2e34] bg-[#16161a] p-6 lg:grid-cols-[280px_1fr] sm:p-8">
-        <div
-          className="flex aspect-square flex-col justify-between rounded-2xl border border-white/10 p-6"
-          style={{
-            background: `linear-gradient(145deg, #0c0c0e 10%, ${album.accent} 140%)`,
-          }}
-        >
-          <span className="text-xs font-bold tracking-widest text-white/80 uppercase">
-            Álbum · {album.year}
-          </span>
-          <div>
-            <p className="font-display text-5xl leading-none text-white">
-              {album.title.toUpperCase()}
-            </p>
-            <p className="mt-2 text-xs text-white/80">Twenty One Pilots</p>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between">
-          <div>
-            <h2 className="font-display text-3xl text-white">{album.title.toUpperCase()}</h2>
-            <p className="mt-2 text-sm text-[#d4d4d8]">{album.description}</p>
-
-            <div className="mt-5 divide-y divide-[#222228]">
-              {album.tracks.map((track, idx) => {
-                const isPlaying = playingTrack === track.title;
-                return (
-                  <div
-                    key={track.title}
-                    className="flex min-h-[58px] items-center justify-between gap-4 py-2"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-5 text-xs font-bold text-[#8a8a92]">{idx + 1}</span>
-                      <div>
-                        <p className="text-sm font-bold text-white">{track.title}</p>
-                        <p className="text-xs text-[#a3a3aa]">{track.duration}</p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => togglePreview(track.title)}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition ${
-                        isPlaying
-                          ? 'bg-[#f4d23c] text-[#0c0c0e]'
-                          : 'bg-[#1c1c21] text-[#f2f2f2] hover:bg-[#d62b24] hover:text-white'
-                      }`}
-                      aria-label={
-                        isPlaying
-                          ? `Pausar vista previa de ${track.title}`
-                          : `Reproducir vista previa de 30 segundos de ${track.title}`
-                      }
-                    >
-                      {isPlaying ? (
-                        <>
-                          <Pause className="h-4 w-4" />
-                          <span>{previewSeconds}s / 30s</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-4 w-4" />
-                          <span>Preview 30s</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {playingTrack && (
-            <div className="mt-5 rounded-2xl border border-[#f4d23c]/40 bg-[#0c0c0e] p-3.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#f4d23c]">
-                <span className="flex items-center gap-2">
-                  <Volume2 className="h-4 w-4" />
-                  Vista previa simulada: {playingTrack}
-                </span>
-                <span>{previewSeconds}s / 30s</span>
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#222228]">
-                <div
-                  className="h-full bg-[#f4d23c] transition-all duration-1000"
-                  style={{ width: `${(previewSeconds / 30) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
+          ))}
         </div>
       </div>
+      <p className="pointer-events-none mt-8 text-center text-xs leading-[18px] text-[#8a8a92] md:absolute md:bottom-[50px] md:left-[154px] md:mt-0 md:text-left">Proyecto académico de la UDLA.<br />Sitio ficticio. No es un sitio oficial.</p>
     </section>
   );
 }
