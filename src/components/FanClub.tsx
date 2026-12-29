@@ -29,8 +29,8 @@ export function FanClub({ onTickets, onHome }: { onTickets: () => void; onHome: 
           <h1 className="display text-[110px] leading-[0.86] md:text-[min(150px,10vw)]">Ya eres<br />del club</h1>
           <div className="mt-8 flex flex-col md:mt-10 md:w-[440px]">
             <p className="text-[22px] font-extrabold leading-[27px] md:text-[26px] md:leading-[31px]">Hola, {name.trim().split(/\s+/)[0]}. Enviamos tu confirmación a {email.trim()}</p>
-            <button type="button" onClick={onTickets} className="mt-8 h-[60px] bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Comprar entradas</button>
-            <button type="button" onClick={onHome} className="mt-4 h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Volver al inicio</button>
+            <button type="button" onClick={onTickets} className="mt-8 h-[60px] bg-card text-lg font-extrabold transition btn-dark md:h-[72px]">Comprar entradas</button>
+            <button type="button" onClick={onHome} className="mt-4 h-[60px] border-2 border-white bg-card text-lg font-extrabold transition btn-outline md:h-[72px]">Volver al inicio</button>
             <AcademicFooter className="mt-10" />
           </div>
         </div>
@@ -53,7 +53,7 @@ export function FanClub({ onTickets, onHome }: { onTickets: () => void; onHome: 
           onChange={setEmail} onBlur={() => setTouched((t) => ({ ...t, email: true }))}
           hint={emailOk ? '✓ Correo correcto' : showEmailErr ? (email.includes('@') ? '✕ Revisa el correo. Ejemplo: alex@ejemplo.com' : '✕ Falta el @. Ejemplo: alex@ejemplo.com') : touched.email && !email ? '✕ Escribe tu correo' : 'Te enviaremos la confirmación'}
           state={emailOk ? 'ok' : showEmailErr || (touched.email && !email) ? 'bad' : 'idle'} />
-        <button type="submit" className={`mt-2 h-[60px] text-lg font-extrabold transition md:mt-0 md:h-[68px] md:w-[520px] ${nameOk && emailOk ? 'bg-red text-white hover:bg-[#bf241e]' : 'bg-stone text-ink'}`}>Unirme al club</button>
+        <button type="submit" className={`mt-2 h-[60px] text-lg font-extrabold transition md:mt-0 md:h-[68px] md:w-[520px] ${nameOk && emailOk ? 'bg-red text-white btn-red' : 'bg-stone text-ink'}`}>Unirme al club</button>
         <AcademicFooter className="md:w-[350px]" />
       </form>
     </section>

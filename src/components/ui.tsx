@@ -15,7 +15,7 @@ export function BackButton({ onClick, label }: { onClick: () => void; label: str
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card transition hover:bg-stone"
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card transition btn-icon"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M19 12H5M11 5l-7 7 7 7" />
@@ -30,9 +30,9 @@ export function BandMark({ size = 44 }: { size?: number }) {
 
 type BtnVariant = 'red' | 'dark' | 'outline';
 const BTN: Record<BtnVariant, string> = {
-  red: 'bg-red text-white hover:bg-[#bf241e]',
-  dark: 'bg-card text-ink hover:bg-stone',
-  outline: 'border-2 border-white bg-card text-ink hover:bg-stone',
+  red: 'bg-red text-white btn-red',
+  dark: 'bg-card text-ink btn-dark',
+  outline: 'border-2 border-white bg-card text-ink btn-outline',
 };
 
 export function Btn({

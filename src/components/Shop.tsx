@@ -28,7 +28,7 @@ export function ShopList({ onOpen }: { onOpen: (p: MerchProduct) => void }) {
 function ProductCard({ product, onOpen, big }: { product: MerchProduct; onOpen: (p: MerchProduct) => void; big?: boolean }) {
   return (
     <button type="button" onClick={() => onOpen(product)}
-      className={`group flex flex-col overflow-hidden text-left ${big ? 'col-span-2 rounded-[18px] bg-card md:col-span-1 md:row-span-2 md:rounded-none md:bg-bg' : 'rounded-[18px] bg-card'}`}>
+      className={`group flex flex-col overflow-hidden text-left transition duration-200 hover:-translate-y-1 hover:shadow-[0_0_0_2px_#f4d23c,0_18px_40px_-16px_rgba(0,0,0,.8)] ${big ? 'col-span-2 rounded-[18px] bg-card md:col-span-1 md:row-span-2 md:rounded-none md:bg-bg' : 'rounded-[18px] bg-card'}`}>
       <span className={`flex justify-center overflow-hidden ${big ? 'md:px-5 md:py-[6px]' : 'md:h-[226px] md:pt-[2px]'}`}>
         <img src={product.image} alt={product.name} className={`aspect-square object-cover transition duration-200 group-hover:scale-[1.03] ${big ? 'w-full' : 'w-full md:h-[222px] md:w-[222px]'}`} />
       </span>
@@ -55,14 +55,14 @@ export function ProductDetail({ product, onAdd }: { product: MerchProduct; onAdd
           <div className="flex gap-3">
             {SIZES.map((s) => (
               <button key={s} type="button" onClick={() => setSize(s)} aria-pressed={s === size}
-                className={`h-12 w-[52px] bg-card text-lg font-black transition hover:bg-stone md:h-16 md:w-[84px] md:text-xl ${s === size ? 'border-2 border-line text-yellow' : 'border-[3px] border-[#0a0a0a]'}`}>
+                className={`h-12 w-[52px] bg-card text-lg font-black transition btn-chip md:h-16 md:w-[84px] md:text-xl ${s === size ? 'border-2 border-line text-yellow' : 'border-[3px] border-[#0a0a0a]'}`}>
                 {s}
               </button>
             ))}
           </div>
         </fieldset>
         <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[720px] bg-panel p-3 md:static md:max-w-none md:mt-11 md:w-[500px] md:bg-bg md:px-4 md:py-4">
-          <button type="button" onClick={() => onAdd(product, size)} className="h-[60px] w-full bg-card text-lg font-extrabold transition hover:bg-stone md:h-[68px]">Agregar al carrito</button>
+          <button type="button" onClick={() => onAdd(product, size)} className="h-[60px] w-full bg-card text-lg font-extrabold transition btn-dark md:h-[68px]">Agregar al carrito</button>
         </div>
         <p className="mt-6 text-[15px] font-semibold md:text-lg">Retiras tu prenda el día del concierto.</p>
         <AcademicFooter className="mt-8 md:w-[230px]" />
@@ -91,8 +91,8 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
         <p className="text-lg font-extrabold leading-[22px] md:text-[26px] md:leading-[31px]">Retira tu prenda el día del concierto en el Coliseo General Rumiñahui.</p>
         <p className="mt-4 text-[15px] font-semibold md:text-lg">Pedido simulado. No se hizo ningún cobro.</p>
         <div className="mt-6 flex flex-col gap-4 md:mt-[38px] md:w-[440px]">
-          <button type="button" onClick={onTickets} className="h-[60px] bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Comprar entradas</button>
-          <button type="button" onClick={onHome} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Volver al inicio</button>
+          <button type="button" onClick={onTickets} className="h-[60px] bg-card text-lg font-extrabold transition btn-dark md:h-[72px]">Comprar entradas</button>
+          <button type="button" onClick={onHome} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition btn-outline md:h-[72px]">Volver al inicio</button>
         </div>
       </BigMessage>
     );
@@ -101,7 +101,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
     return (
       <BigMessage title={<>Carrito<br />vacío</>}>
         <p className="text-lg font-semibold md:text-[26px] md:leading-[31px]">Todavía no agregas ninguna prenda.</p>
-        <button type="button" onClick={onShop} className="mt-6 h-[60px] w-full border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px] md:w-[440px]">Ir a la tienda</button>
+        <button type="button" onClick={onShop} className="mt-6 h-[60px] w-full border-2 border-white bg-card text-lg font-extrabold transition btn-outline md:h-[72px] md:w-[440px]">Ir a la tienda</button>
       </BigMessage>
     );
   }
@@ -123,8 +123,8 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-bold md:text-[22px]">Talla {item.size}</span>
                   <div className="flex gap-2">
-                    {items.length > 1 && <button type="button" onClick={() => onRemove(item.key)} className="h-10 rounded-xl px-3 text-sm font-extrabold text-muted transition hover:text-ink md:h-14 md:text-lg">Quitar</button>}
-                    <button type="button" onClick={() => onChangeSize(item)} className="h-10 rounded-xl px-3 text-sm font-extrabold md:h-14 md:w-[170px] md:bg-card md:text-lg md:hover:bg-stone">Cambiar<span className="hidden md:inline"> talla</span></button>
+                    {items.length > 1 && <button type="button" onClick={() => onRemove(item.key)} className="h-10 rounded-xl px-3 text-sm font-extrabold text-muted transition hover:text-ink hover:underline md:h-14 md:text-lg">Quitar</button>}
+                    <button type="button" onClick={() => onChangeSize(item)} className="h-10 rounded-xl px-3 text-sm font-extrabold transition hover:text-yellow md:h-14 md:w-[170px] md:bg-card md:text-lg md:btn-dark">Cambiar<span className="hidden md:inline"> talla</span></button>
                   </div>
                 </div>
               </div>
@@ -140,9 +140,9 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
           <div className="flex h-14 items-center justify-between border-t border-line pt-2 md:border-0 md:pt-0"><span className="text-lg font-semibold md:text-xl">Total</span><span className="text-[34px] font-black md:text-[46px] md:leading-[56px] md:text-yellow">{formatMoney(total)}</span></div>
         </div>
         <div className="flex flex-col gap-3">
-          <button type="button" onClick={onFinish} className="h-[60px] bg-card text-lg font-extrabold transition hover:bg-stone">Finalizar pedido</button>
-          <button type="button" onClick={onShop} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone">Seguir comprando</button>
-          <button type="button" onClick={items.length === 1 ? () => onRemove(items[0].key) : onClear} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone">{items.length === 1 ? 'Quitar del carrito' : 'Vaciar carrito'}</button>
+          <button type="button" onClick={onFinish} className="h-[60px] bg-card text-lg font-extrabold transition btn-dark">Finalizar pedido</button>
+          <button type="button" onClick={onShop} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition btn-outline">Seguir comprando</button>
+          <button type="button" onClick={items.length === 1 ? () => onRemove(items[0].key) : onClear} className="h-[60px] border-2 border-white bg-card text-lg font-extrabold transition btn-outline">{items.length === 1 ? 'Quitar del carrito' : 'Vaciar carrito'}</button>
           <AcademicFooter className="mt-1" />
         </div>
       </aside>

@@ -45,7 +45,7 @@ export function VenueMap({ selected, onSelect }: { selected: ZoneId | null; onSe
               className={`group absolute ${color}`}
               style={{ left, top, width, height, clipPath: `path(evenodd, '${ZONE_CLIPS[s.key]}')` }}
             >
-              <img src={s.img} alt="" className="pointer-events-none absolute inset-0 h-full w-full transition-[filter] duration-150 group-hover:brightness-110 group-focus-visible:[filter:drop-shadow(0_0_3px_#f4d23c)_drop-shadow(0_0_2px_#f4d23c)]" style={{ filter: isSel ? GLOW : undefined }} />
+              <img src={s.img} alt="" className="pointer-events-none absolute inset-0 h-full w-full transition-[filter] duration-150 group-hover:brightness-[1.35] group-hover:saturate-[1.15] group-focus-visible:[filter:drop-shadow(0_0_3px_#f4d23c)_drop-shadow(0_0_2px_#f4d23c)]" style={{ filter: isSel ? GLOW : undefined }} />
               <span className="absolute flex flex-col items-center gap-px text-center" style={{ top: s.label.top, left: s.label.left ?? 0, right: s.label.right ?? 0 }}>
                 <span className="text-[15px] font-bold leading-[18px]">{s.name.map((n, i) => <span key={i} className="block">{n}</span>)}</span>
                 <span className="text-[22px] font-black leading-[27px]">${zone.price}</span>

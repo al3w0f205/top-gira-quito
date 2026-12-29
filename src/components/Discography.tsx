@@ -20,7 +20,7 @@ function AlbumGrid({ onOpen }: { onOpen: (a: Album) => void }) {
         {ALBUMS.map((a) => (
           <li key={a.id}>
             <button type="button" onClick={() => onOpen(a)} className="group flex w-full flex-col gap-[3px] text-left md:gap-1">
-              <span className="block aspect-square overflow-hidden"><img src={a.cover} alt={`Portada del disco ${a.title}`} className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.03]" /></span>
+              <span className="block aspect-square overflow-hidden transition duration-200 group-hover:shadow-[0_0_0_3px_#f4d23c]"><img src={a.cover} alt={`Portada del disco ${a.title}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.06]" /></span>
               <span className="mt-[5px] text-base font-extrabold leading-[19px] group-hover:text-yellow md:mt-[6px] md:text-[19px] md:leading-[23px]">{a.title}</span>
               <span className="text-sm font-semibold leading-[17px] text-yellow md:text-base md:leading-[19px]">{a.year}</span>
             </button>
@@ -107,7 +107,7 @@ function AlbumDetail({ album }: { album: Album }) {
           ))}
         </ol>
         <div className="mt-4 flex flex-col gap-3 rounded-[14px] bg-card px-4 py-5 md:mt-0 md:rounded-none md:bg-bg md:px-6 md:shadow-[inset_0_0_0_1px_#1c1c21]">
-          <button type="button" onClick={toggle} className="flex h-[30px] items-center justify-between text-left">
+          <button type="button" onClick={toggle} className="flex h-[30px] items-center justify-between text-left transition hover:text-yellow">
             <span className="text-sm font-extrabold md:text-xl md:leading-6">{playing ? 'Pausar' : 'Escuchar'} <span className="hidden md:inline">{track.title}</span><span className="md:hidden">vista previa</span></span>
             <span className="text-sm font-bold tabular-nums md:text-lg">{playing || secs > 0 ? `${fmt(secs)} / 0:30` : '0:30'}</span>
           </button>

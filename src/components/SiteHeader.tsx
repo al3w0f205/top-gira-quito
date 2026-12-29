@@ -30,7 +30,7 @@ export function SiteHeader({ active, onNavigate, onBack, action }: Props) {
               type="button"
               onClick={() => onNavigate(link.id)}
               aria-current={current === link.id ? 'page' : undefined}
-              className={`h-12 px-[18px] text-lg font-extrabold transition hover:text-yellow ${current === link.id ? 'text-yellow' : 'text-ink'}`}
+              className={`h-12 px-[18px] text-lg font-extrabold transition link-nav hover:text-yellow ${current === link.id ? 'text-yellow' : 'text-ink'}`}
             >
               {link.label}
             </button>
@@ -40,7 +40,7 @@ export function SiteHeader({ active, onNavigate, onBack, action }: Props) {
       <button
         type="button"
         onClick={action.onClick}
-        className="h-11 w-[130px] rounded-xl bg-card text-[15px] font-extrabold transition hover:bg-stone md:h-[52px] md:w-40 md:text-[17px]"
+        className="h-11 w-[130px] rounded-xl bg-card text-[15px] font-extrabold transition btn-dark md:h-[52px] md:w-40 md:text-[17px]"
       >
         {action.label}
       </button>

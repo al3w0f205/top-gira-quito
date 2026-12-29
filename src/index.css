@@ -59,3 +59,50 @@
 @media (prefers-reduced-motion: reduce) {
   .anim-in, .vinyl-spin { animation: none; }
 }
+
+/* ---------- Hovers de botones ----------
+   Utilidades propias (con variantes como md:btn-dark). Solo en dispositivos con cursor. */
+@utility btn-red {
+  transition: background-color .18s ease, box-shadow .2s ease, transform .18s ease;
+  @media (hover: hover) {
+    &:not(:disabled):hover { background-color: #ec3a31; box-shadow: 0 10px 28px -8px rgba(214, 43, 36, .75); transform: translateY(-2px); }
+  }
+  &:not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: none; }
+}
+@utility btn-dark {
+  transition: background-color .18s ease, box-shadow .2s ease, transform .18s ease, color .18s ease;
+  @media (hover: hover) {
+    &:not(:disabled):hover { background-color: #2a2a30; box-shadow: inset 0 0 0 2px #f4d23c; transform: translateY(-2px); }
+  }
+  &:not(:disabled):active { transform: translateY(0) scale(.98); }
+}
+@utility btn-outline {
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+  @media (hover: hover) {
+    &:not(:disabled):hover { background-color: #f2f2f2; color: #0c0c0e; transform: translateY(-2px); }
+  }
+  &:not(:disabled):active { transform: translateY(0) scale(.98); }
+}
+@utility btn-icon {
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+  @media (hover: hover) {
+    &:not(:disabled):hover { background-color: #f4d23c; color: #0c0c0e; transform: scale(1.06); }
+  }
+  &:not(:disabled):active { transform: scale(.95); }
+}
+@utility btn-chip {
+  transition: box-shadow .18s ease, color .18s ease, transform .18s ease;
+  @media (hover: hover) {
+    &:not(:disabled):not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px #f4d23c; color: #f4d23c; transform: translateY(-2px); }
+  }
+  &:not(:disabled):active { transform: scale(.96); }
+}
+@utility link-nav {
+  position: relative;
+  &::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 8px; height: 2px; background: #f4d23c; transform: scaleX(0); transform-origin: left; transition: transform .22s ease; }
+  @media (hover: hover) { &:hover::after { transform: scaleX(1); } }
+  &[aria-current="page"]::after { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-red, .btn-dark, .btn-outline, .btn-icon, .btn-chip { transform: none !important; }
+}

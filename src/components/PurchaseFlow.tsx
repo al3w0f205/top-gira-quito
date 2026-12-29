@@ -229,7 +229,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
                   const off = n > zone.available;
                   return (
                     <button key={n} type="button" disabled={off} onClick={() => setQty(n)} aria-pressed={sel}
-                      className={`flex h-[88px] w-[63px] flex-col items-center justify-center gap-[2px] rounded-[14px] transition disabled:opacity-30 md:h-[110px] md:w-[96px] ${sel ? 'border-2 border-line bg-ink text-bg' : 'border-[3px] border-[#0a0a0a] bg-card hover:bg-stone'}`}>
+                      className={`flex h-[88px] w-[63px] flex-col items-center justify-center gap-[2px] rounded-[14px] transition disabled:opacity-30 md:h-[110px] md:w-[96px] ${sel ? 'border-2 border-line bg-ink text-bg' : 'border-[3px] border-[#0a0a0a] bg-card btn-chip'}`}>
                       <span className="text-[30px] font-black leading-9">{n}</span>
                       <span className="text-xs font-bold leading-[15px]">{n === 1 ? 'entrada' : 'entradas'}</span>
                     </button>
@@ -360,7 +360,7 @@ function Row({ k, v, small }: { k: string; v: string; small?: boolean }) {
 function QtyButton({ children, label, disabled, onClick }: { children: ReactNode; label: string; disabled: boolean; onClick: () => void }) {
   return (
     <button type="button" aria-label={label} disabled={disabled} onClick={onClick}
-      className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-card text-4xl font-bold transition hover:bg-stone disabled:opacity-35">
+      className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-card text-4xl font-bold transition btn-dark disabled:opacity-35">
       {children}
     </button>
   );
@@ -368,7 +368,7 @@ function QtyButton({ children, label, disabled, onClick }: { children: ReactNode
 
 function SmallBtn({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="h-11 w-[96px] shrink-0 rounded-xl bg-card text-[15px] font-extrabold transition hover:bg-stone md:h-[52px] md:w-[120px] md:text-[17px]">
+    <button type="button" onClick={onClick} className="h-11 w-[96px] shrink-0 rounded-xl bg-card text-[15px] font-extrabold transition btn-dark md:h-[52px] md:w-[120px] md:text-[17px]">
       {children}
     </button>
   );

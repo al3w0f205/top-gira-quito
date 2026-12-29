@@ -32,13 +32,13 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <p className="text-[15px] font-medium leading-[18px] text-muted">Coliseo General Rumiñahui, Quito</p>
             <p className="text-[15px] font-bold leading-[18px] text-yellow">Quedan {TOTAL_AVAILABLE} entradas desde $80</p>
           </div>
-          <button type="button" onClick={() => onNavigate('comprar')} className="mt-5 h-[60px] w-full rounded-[14px] bg-red text-lg font-extrabold text-white transition hover:bg-[#bf241e]">Comprar entradas</button>
+          <button type="button" onClick={() => onNavigate('comprar')} className="mt-5 h-[60px] w-full rounded-[14px] bg-red text-lg font-extrabold text-white transition btn-red">Comprar entradas</button>
         </div>
         <nav aria-label="Secciones" className="mx-auto max-w-[720px] px-[5.1vw] pb-5 pt-[14px] sm:px-5">
           {SECTIONS.map((s) => (
-            <button key={s.id} type="button" onClick={() => onNavigate(s.id)} className="flex h-[82px] w-full items-center justify-between border-t-2 border-stone text-left">
+            <button key={s.id} type="button" onClick={() => onNavigate(s.id)} className="group flex h-[82px] w-full items-center justify-between border-t-2 border-stone text-left transition hover:text-yellow">
               <span className="display text-[34px] leading-[44px]">{s.label}</span>
-              <span aria-hidden="true" className="text-[26px] font-bold text-yellow">→</span>
+              <span aria-hidden="true" className="text-[26px] font-bold text-yellow transition-transform duration-200 group-hover:translate-x-1.5">→</span>
             </button>
           ))}
           <AcademicFooter className="mt-4" />
@@ -54,7 +54,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <div className="relative flex min-h-[max(100svh,640px)] w-1/2 flex-col pb-12 pl-[clamp(40px,5.6vw,80px)] pr-[clamp(32px,3.4vw,56px)] pt-4">
           <nav aria-label="Secciones" className="-ml-[18px] flex h-12">
             {SECTIONS.map((s) => (
-              <button key={s.id} type="button" onClick={() => onNavigate(s.id)} className="h-12 px-[18px] text-lg font-extrabold transition hover:text-yellow">{s.label}</button>
+              <button key={s.id} type="button" onClick={() => onNavigate(s.id)} className="h-12 px-[18px] text-lg font-extrabold transition link-nav hover:text-yellow">{s.label}</button>
             ))}
           </nav>
           <div className="flex flex-1 flex-col justify-center py-8">
@@ -63,7 +63,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <p className="mt-[clamp(32px,7vh,72px)] text-[clamp(22px,2.05vw,30px)] font-extrabold leading-[1.2]">Sábado 19 de junio de 2027, 20:00</p>
             <p className="mt-[6px] text-[clamp(16px,1.4vw,20px)] font-semibold">Coliseo General Rumiñahui, Quito</p>
             <div className="mt-[30px] flex flex-wrap items-center gap-x-6 gap-y-4">
-              <button type="button" onClick={() => onNavigate('comprar')} className="h-[72px] w-[min(350px,100%)] rounded-[14px] bg-red text-lg font-extrabold text-white transition hover:bg-[#bf241e]">Comprar entradas</button>
+              <button type="button" onClick={() => onNavigate('comprar')} className="h-[72px] w-[min(350px,100%)] rounded-[14px] bg-red text-lg font-extrabold text-white transition btn-red">Comprar entradas</button>
               <p className="text-lg font-extrabold leading-[22px]">Quedan {TOTAL_AVAILABLE} entradas<br />desde $80</p>
             </div>
             <p className="mt-5 text-sm font-semibold leading-[17px]">Proyecto académico de la UDLA. Sitio ficticio, no oficial.</p>
