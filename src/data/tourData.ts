@@ -104,7 +104,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   { id: 'hoodie-clancy', name: 'Hoodie Tie-Dye Rojo', category: 'Hoodie', price: 65, sizes: ['S', 'M', 'L'], accent: '#d62b24', tag: 'Edición de gira', image: '/merch-hoodie-red.jpg', description: 'Hoodie oficial tie-dye rojo.' },
   { id: 'hoodie-vessel', name: 'Hoodie Vessel', category: 'Hoodie', price: 65, sizes: ['S', 'M', 'L'], accent: '#444444', tag: 'Vessel', image: '/merch-hoodie-vessel.jpg', description: 'Hoodie negro con arte de Vessel.' },
   { id: 'tee-blurryface', name: 'Camiseta Blurryface', category: 'Camiseta', price: 30, sizes: ['S', 'M', 'L'], accent: '#961e1a', tag: 'Clásico', image: '/merch-shirt-blurryface.jpg', description: 'Camiseta negra con estampado de Blurryface.' },
-  { id: 'tee-scaled', name: 'Camiseta S.A.I.', category: 'Camiseta', price: 30, sizes: ['S', 'M', 'L'], accent: '#38bdf8', tag: 'Scaled and Icy', image: '/merch-shirt-sai.jpg', description: 'Camiseta con arte de Scaled and Icy.' },
+  { id: 'tee-scaled', name: 'Camiseta Scaled and Icy', category: 'Camiseta', price: 30, sizes: ['S', 'M', 'L'], accent: '#38bdf8', tag: 'Scaled and Icy', image: '/merch-shirt-sai.jpg', description: 'Camiseta con arte de Scaled and Icy.' },
   { id: 'jersey-trench', name: 'Jersey Trench', category: 'Jersey', price: 80, sizes: ['S', 'M', 'L'], accent: '#f4d23c', tag: 'Trench', image: '/merch-jersey.jpg', description: 'Jersey amarillo y negro inspirado en Trench.' },
 ];
 

@@ -1,644 +1,383 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Minus, Plus } from 'lucide-react';
-import {
-  EVENT_INFO,
-  TOTAL_AVAILABLE,
-  ZONES,
-  formatMoney,
-  formatTime,
-  type ZoneId,
-} from '../data/tourData';
-import { VenueMap } from './VenueMap';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { EVENT_INFO, TOTAL_AVAILABLE, ZONES, formatMoney, formatTime, type ZoneId } from '../data/tourData';
+import { MiniMap, VenueMap } from './VenueMap';
+import { AcademicFooter, BackButton, BandMark, Btn, FitTitle } from './ui';
 
 type Step = 1 | 2 | 3 | 4;
-type ErrorState = 'none' | 'sold-out' | 'payment-failed' | 'expired';
+type Screen = 'steps' | 'confirmar' | 'confirmada' | 'agotada' | 'pago-fallido' | 'expirada';
 
-interface PurchaseFlowProps {
-  onExit: () => void;
-}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const plural = (n: number) => `${n} ${n === 1 ? 'entrada' : 'entradas'}`;
 
-interface PaymentForm {
-  email: string;
-}
+const STEP_TITLE: Record<Step, { text: string }> = {
+  1: { text: 'Elige tu zona' },
+  2: { text: '¿Cuántas entradas?' },
+  3: { text: 'Revisa tu pedido' },
+  4: { text: 'Pago simulado' },
+};
 
-export function PurchaseFlow({ onExit }: PurchaseFlowProps) {
+export function PurchaseFlow({ onExit }: { onExit: () => void }) {
+  const [screen, setScreen] = useState<Screen>('steps');
   const [step, setStep] = useState<Step>(1);
-  const [stepExiting, setStepExiting] = useState(false);
-  const [selectedZoneId, setSelectedZoneId] = useState<ZoneId | null>(null);
-  const [quantity, setQuantity] = useState<number>(2);
-  const [secondsLeft, setSecondsLeft] = useState<number>(EVENT_INFO.reservationSeconds);
-  const [errorState, setErrorState] = useState<ErrorState>('none');
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [confirmedOrder, setConfirmedOrder] = useState<string | null>(null);
+  const [zoneId, setZoneId] = useState<ZoneId | null>(null);
+  const [qty, setQty] = useState(2);
+  const [changingZone, setChangingZone] = useState(false);
+  const [seconds, setSeconds] = useState(EVENT_INFO.reservationSeconds);
+  const [email, setEmail] = useState('fan@ejemplo.com');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [simulateFailure] = useState(() => new URLSearchParams(window.location.search).get('error') === 'pago');
-  const [soldOutZoneName, setSoldOutZoneName] = useState('General Dema');
 
-  const [form, setForm] = useState<PaymentForm>({ email: '' });
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const zone = useMemo(() => ZONES.find((z) => z.id === zoneId) ?? null, [zoneId]);
+  const tribuna = ZONES.find((z) => z.id === 'tribuna')!;
+  const total = (zone?.price ?? 0) * qty;
+  const subtotal = total / (1 + EVENT_INFO.ivaRate);
+  const iva = total - subtotal;
+  const emailOk = EMAIL_RE.test(email.trim());
 
-  const selectedZone = useMemo(
-    () => ZONES.find((z) => z.id === selectedZoneId) ?? ZONES[3],
-    [selectedZoneId],
-  );
-
-  // Real reservation countdown timer (pauses on confirmation)
+  // Temporizador real de la reserva (5:00). Se detiene al confirmar o al expirar.
+  const timerRunning = screen === 'steps' || screen === 'confirmar' || screen === 'pago-fallido' || screen === 'agotada';
   useEffect(() => {
-    if (confirmedOrder || errorState === 'expired') return;
+    if (!timerRunning) return;
     const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setErrorState('expired');
-          setShowConfirmModal(false);
-          return 0;
-        }
-        return prev - 1;
+      setSeconds((s) => {
+        if (s <= 1) { setScreen('expirada'); return 0; }
+        return s - 1;
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [confirmedOrder, errorState]);
+  }, [timerRunning]);
 
-  const totalFinal = selectedZone.price * quantity;
-  const subtotal = totalFinal / (1 + EVENT_INFO.ivaRate);
-  const iva = totalFinal - subtotal;
-  const progressPct = confirmedOrder ? 100 : (step / 4) * 100;
+  const top = () => window.scrollTo({ top: 0 });
+  const go = (s: Step) => { setStep(s); setScreen('steps'); top(); };
 
-  const formErrors = useMemo(() => {
-    const errs: Partial<Record<keyof PaymentForm, string>> = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      errs.email = 'Ingresa un correo electrónico válido.';
-    }
-    return errs;
-  }, [form]);
-
-  const isFormValid = Object.keys(formErrors).length === 0;
-
-  const goToStep = (next: Step) => {
-    if (next === step) return;
-    setStepExiting(true);
-    window.setTimeout(() => {
-      setStep(next);
-      setStepExiting(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 150);
+  const pickZone = (id: ZoneId) => {
+    const z = ZONES.find((item) => item.id === id)!;
+    if (z.soldOut) { setScreen('agotada'); top(); return; }
+    setZoneId(id);
+    setQty((q) => Math.min(Math.max(1, q), z.maxPerOrder, z.available));
+    setChangingZone(false);
+    go(changingZone ? 3 : 2);
+  };
+  const changeZone = () => { setChangingZone(true); go(1); };
+  const back = () => {
+    if (step === 1) { if (changingZone) { setChangingZone(false); go(3); } else onExit(); return; }
+    go((step - 1) as Step);
+  };
+  const restart = () => { setSeconds(EVENT_INFO.reservationSeconds); go(1); };
+  const pay = () => {
+    if (simulateFailure) { setScreen('pago-fallido'); top(); return; }
+    setScreen('confirmada'); top();
   };
 
-  const handleSelectZone = (zoneId: ZoneId) => {
-    const z = ZONES.find((item) => item.id === zoneId);
-    if (!z) return;
-    if (z.soldOut) {
-      setSoldOutZoneName(z.name);
-      setErrorState('sold-out');
-      return;
-    }
-    setErrorState('none');
-    setSelectedZoneId(zoneId);
-    // Keep existing quantity capped to stock/max (matching Figma section 16)
-    setQuantity((prev) => Math.min(Math.max(1, prev), z.maxPerOrder, z.available));
-    goToStep(2);
-  };
+  /* ---------- Pantallas completas ---------- */
+  if (screen === 'confirmar' && zone) {
+    return (
+      <section className="anim-in flex min-h-svh flex-col md:min-h-[900px] md:flex-row">
+        <img src="/confirm-band.jpg" alt="Los dos integrantes de la banda: uno con gorra roja y ojos pintados, el otro con las manos manchadas de negro" className="h-[360px] w-full object-cover object-top md:h-auto md:w-[52.8%]" />
+        <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-[70px] md:pb-10 md:pt-[130px]">
+          <h1 className="display text-[58px] leading-[1.1] md:text-[100px] md:leading-[185px]">¿Confirmas?</h1>
+          <div className="mt-6 flex items-center justify-between gap-4 md:mt-10 md:block">
+            <p className="text-[17px] font-extrabold md:text-[26px] md:leading-[31px]">{zone.name}, {plural(qty)}</p>
+            <p className="text-[34px] font-black leading-tight text-yellow md:text-[84px] md:leading-[102px]">{formatMoney(total).replace('.00', '')}</p>
+          </div>
+          <p className="mt-3 text-[13px] font-semibold text-muted md:hidden">19 de junio de 2027, 20:00 · Coliseo Rumiñahui</p>
+          <p className="mt-3 flex justify-between text-[15px] font-bold md:mt-2 md:block md:text-[19px]"><span>Quedan {zone.available}<span className="hidden md:inline"> · </span></span><span className="text-yellow md:text-ink">Tu reserva: {formatTime(seconds)}</span></p>
+          <div className="mt-8 flex w-full max-w-[540px] flex-col gap-[14px] md:mt-[43px]">
+            <Btn onClick={pay} className="h-[60px] md:h-[72px]">Sí, pagar</Btn>
+            <Btn variant="outline" onClick={() => go(4)} className="h-[60px] md:h-[72px]">Volver a revisar</Btn>
+          </div>
+          <AcademicFooter className="mt-auto max-w-[540px] pt-10" />
+        </div>
+      </section>
+    );
+  }
 
-  const handleBack = () => {
-    if (errorState !== 'none') {
-      setErrorState('none');
-      return;
-    }
-    if (step === 1) {
-      onExit();
-    } else {
-      goToStep((step - 1) as Step);
-    }
-  };
+  if (screen === 'confirmada' && zone) {
+    return (
+      <section className="anim-in relative min-h-svh overflow-hidden md:min-h-[900px]">
+        <img src="/confirm-duo.png" alt="Los dos integrantes de la banda en blanco y negro, uno con pasamontañas y una cadena" className="pointer-events-none absolute right-0 top-[150px] h-[420px] w-auto opacity-90 md:right-10 md:top-10 md:h-[893px] md:w-[560px] md:object-contain md:object-top md:opacity-100" />
+        <div className="relative px-5 pb-8 pt-8 md:max-w-[880px] md:pl-20 md:pt-[70px]">
+          <h1 className="display text-[72px] leading-[0.9] md:text-[170px] md:leading-[150px]">Nos vemos<br />en Quito</h1>
+          <div className="mt-6 flex flex-col-reverse gap-6 md:mt-[50px] md:flex-row md:gap-10">
+            <Ticket zoneName={zone.name} qty={qty} />
+            <div className="flex flex-col justify-between gap-8 md:w-[330px] md:pt-[6px]">
+              <p className="max-w-[180px] text-[15px] font-extrabold leading-[19px] md:max-w-none md:text-[22px] md:leading-[27px]">Compra confirmada.<br />Enviamos tus entradas<br />a {email}</p>
+              <Btn variant="outline" onClick={onExit} className="hidden h-[66px] md:flex">Volver al inicio</Btn>
+            </div>
+          </div>
+          <Btn variant="outline" onClick={onExit} className="mt-6 h-[60px] w-full md:hidden">Volver al inicio</Btn>
+          <AcademicFooter className="mt-8 md:w-[350px]" />
+        </div>
+      </section>
+    );
+  }
 
-  const handleRestartReservation = () => {
-    setSecondsLeft(EVENT_INFO.reservationSeconds);
-    setErrorState('none');
-    setStep(1);
-    setConfirmedOrder(null);
-  };
+  if (screen === 'agotada' || screen === 'pago-fallido' || screen === 'expirada') {
+    const E = {
+      agotada: {
+        title: <>General Dema<br />se agotó</>,
+        lead: `${tribuna.name} es la opción más cercana en precio.`,
+        rows: [[tribuna.name, `$${tribuna.price}`], ['Disponibles', `Quedan ${tribuna.available}`], ['Tu reserva', formatTime(seconds)]],
+        primary: [`Elegir ${tribuna.name}`, () => pickZone('tribuna')],
+        secondary: ['Ver todas las zonas', () => go(1)],
+      },
+      'pago-fallido': {
+        title: <>El pago<br />no pasó</>,
+        lead: 'No se hizo ningún cobro.\nTus entradas siguen reservadas.',
+        rows: [[`${zone?.name ?? ''}, ${plural(qty)}`, formatMoney(total).replace('.00', '')], ['Disponibles', `Quedan ${zone?.available ?? 0}`], ['Tu reserva', formatTime(seconds)]],
+        primary: ['Intentar de nuevo', () => { setScreen('confirmada'); top(); }],
+        secondary: ['Revisar mi pedido', () => go(3)],
+      },
+      expirada: {
+        title: <>Se acabó<br />el tiempo</>,
+        lead: 'Tu reserva de 5 minutos terminó,\npero todavía hay entradas.',
+        rows: [[zone?.name ?? tribuna.name, `Quedan ${(zone ?? tribuna).available}`], ['Tu selección', plural(qty)]],
+        primary: ['Reservar de nuevo', () => { setSeconds(EVENT_INFO.reservationSeconds); go(zone ? 2 : 1); }],
+        secondary: ['Ver otras zonas', restart],
+      },
+    }[screen];
+    return (
+      <section className="anim-in flex min-h-svh flex-col md:min-h-[900px] md:flex-row">
+        <div className="relative h-[420px] overflow-hidden md:h-auto md:w-[54%]">
+          <img src="/cinta-precaucion.jpg" alt="Público en un concierto, iluminado en tonos rojizos" className="absolute left-0 top-[-40px] h-[330px] w-full object-cover md:top-[-70px] md:h-[500px] md:w-[780px] md:max-w-none" />
+          <h1 className="display absolute bottom-6 left-5 text-[64px] leading-[0.93] md:bottom-[72px] md:left-20 md:text-[min(112px,7.8vw)] md:leading-[0.91]">{E.title}</h1>
+        </div>
+        <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-0 md:pb-10 md:pl-5 md:pr-10 md:pt-[190px]">
+          <p className="whitespace-pre-line text-[19px] font-bold leading-6 md:text-[28px] md:leading-[34px]">{E.lead}</p>
+          <dl className="mt-6 flex w-full max-w-[460px] flex-col gap-[14px] md:mt-8">
+            {E.rows.map(([k, v]) => (
+              <div key={k} className="flex h-[34px] items-center justify-between">
+                <dt className="text-base font-semibold text-muted md:text-xl">{k}</dt>
+                <dd className="text-lg font-extrabold text-yellow md:text-2xl">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-[30px] flex w-full max-w-[460px] flex-col gap-4">
+            <Btn onClick={E.primary[1] as () => void} className="h-[60px] md:h-[72px]">{E.primary[0] as string}</Btn>
+            <Btn variant="outline" onClick={E.secondary[1] as () => void} className="h-[60px] md:h-[72px]">{E.secondary[0] as string}</Btn>
+          </div>
+          <AcademicFooter className="mt-auto max-w-[460px] pt-10" />
+        </div>
+      </section>
+    );
+  }
 
-  const handleOpenConfirm = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTouched({ email: true });
-    if (!isFormValid) return;
-    setShowConfirmModal(true);
+  /* ---------- Pasos 1 a 4 ---------- */
+  const title = STEP_TITLE[step];
+  const remaining = step === 1 || !zone ? `Quedan ${TOTAL_AVAILABLE} en total` : `Quedan ${zone.available} en ${zone.name}`;
+  const nextAction: Record<Step, [string, () => void] | null> = {
+    1: null,
+    2: ['Continuar', () => go(3)],
+    3: ['Ir a pagar', () => go(4)],
+    4: ['Pagar', () => { setEmailTouched(true); if (emailOk) { setScreen('confirmar'); top(); } }],
   };
-
-  const handlePayNow = () => {
-    setShowConfirmModal(false);
-    if (simulateFailure) {
-      setErrorState('payment-failed');
-      return;
-    }
-    const code = `TOP-${Math.floor(100000 + Math.random() * 900000)}`;
-    setConfirmedOrder(code);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const timerUrgent = secondsLeft <= 60;
+  const action = nextAction[step];
+  const totalShort = formatMoney(total).replace('.00', '');
 
   return (
-    <div className="min-h-screen bg-[#0c0c0e] pb-24 md:pb-0">
-      {/* Top Flow Header (matches Figma Version A Encabezado) */}
-      {errorState === 'none' && !confirmedOrder && !showConfirmModal && <div className="sticky top-0 z-30 border-b border-[#222228] bg-[#0c0c0e]/95 backdrop-blur">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handleBack}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1c1c21] text-[#f2f2f2] transition hover:bg-[#2a2a32]"
-              aria-label="Volver al paso anterior"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <img src="/band-mark.jpg" alt="" className="hidden h-10 w-10 rounded-full object-cover sm:block" />
-            <div className="sm:ml-2">
-              <p className="text-sm font-extrabold text-[#f2f2f2] sm:text-lg">El reencuentro, Quito</p>
-              <p className="text-[11px] font-semibold text-[#a3a3aa] sm:text-xs">
-                Sábado 19 de junio de 2027, 20:00 · Coliseo General Rumiñahui
-              </p>
-            </div>
+    <div className="flex min-h-svh flex-col md:min-h-[900px]">
+      {/* Encabezado */}
+      <header className="flex h-16 items-center justify-between gap-3 pl-2 pr-3 md:h-[84px] md:pl-8 md:pr-10">
+        <div className="flex min-w-0 items-center gap-[14px] md:w-[560px] md:gap-4">
+          <BackButton onClick={back} label="Volver al paso anterior" />
+          <span className="hidden md:block"><BandMark /></span>
+          <div className="hidden flex-col gap-[3px] md:flex">
+            <span className="text-[19px] font-extrabold leading-[23px]">El reencuentro, Quito</span>
+            <span className="text-[13px] font-medium leading-4 text-muted">Sábado 19 de junio de 2027, 20:00 · Coliseo General Rumiñahui</span>
           </div>
-
-          <div className="hidden min-w-[300px] md:block">
-            <p className="text-sm font-extrabold text-white">Paso {step} de 4</p>
-            <p className="text-xs text-[#a3a3aa]">{step === 1 ? `Quedan ${TOTAL_AVAILABLE} en total` : `Quedan ${selectedZone.available} en ${selectedZone.name}`}</p>
+          <div className="flex min-w-0 flex-col gap-[3px] md:hidden">
+            <span className="text-base font-extrabold leading-[19px]">Paso {step} de 4</span>
+            <span className="truncate text-[13px] font-semibold leading-4 text-yellow">{remaining}</span>
           </div>
+        </div>
+        <div className="hidden w-[300px] flex-col gap-[3px] md:flex">
+          <span className="text-lg font-extrabold leading-[22px]">Paso {step} de 4</span>
+          <span className="text-[15px] font-semibold leading-[18px] text-yellow">{remaining}</span>
+        </div>
+        <div role="timer" aria-label={`Tiempo de reserva: ${formatTime(seconds)}`} className={`flex h-12 w-[88px] shrink-0 flex-col items-center justify-center rounded-[14px] ${seconds <= 60 ? 'bg-red text-white' : 'bg-yellow text-bg'}`}>
+          <span className="text-xs font-semibold leading-[15px]">Reserva</span>
+          <span className="text-xl font-black leading-6 tabular-nums">{formatTime(seconds)}</span>
+        </div>
+      </header>
+      <div className="relative h-3 bg-line md:h-4" role="progressbar" aria-label={`Paso ${step} de 4`} aria-valuemin={0} aria-valuemax={4} aria-valuenow={step}>
+        <div className="absolute left-0 top-[3px] h-[3px] bg-red transition-all duration-300 md:top-1 md:h-1" style={{ width: `${step * 25}%` }} />
+      </div>
 
-          {!confirmedOrder && (
-            <div
-              className={`flex min-w-[88px] flex-col items-center justify-center rounded-xl px-3 py-1.5 text-center transition ${
-                timerUrgent ? 'animate-pulse bg-[#d62b24] text-white' : 'bg-[#f4d23c] text-[#0c0c0e]'
-              }`}
-              aria-live="polite"
-              aria-label={`Tiempo restante de reserva: ${formatTime(secondsLeft)}`}
-            >
-              <span className="text-[10px] font-bold uppercase leading-none">Reserva</span>
-              <span className="mt-1 text-lg font-black leading-none tabular-nums">{formatTime(secondsLeft)}</span>
-            </div>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <main key={step} className="anim-in flex flex-1 flex-col items-center gap-[18px] px-5 pb-32 pt-[22px] md:gap-6 md:px-10 md:pb-6 md:pt-10">
+          <FitTitle className="w-full leading-[78px] md:w-[520px] md:leading-[117px]">{title.text}</FitTitle>
+
+          {step === 1 && (
+            <>
+              <VenueMap selected={zoneId} onSelect={pickZone} />
+              <p className="text-[15px] font-bold md:hidden">{changingZone ? `Toca otra zona. Guardamos tus ${plural(qty)}.` : 'Toca una zona. El precio es final.'}</p>
+            </>
           )}
-        </div>
 
-        <div className="h-3 w-full bg-[#1c1c21]">
-          <div className="h-full bg-[#d62b24] transition-all duration-300" style={{ width: `${progressPct}%` }} />
-        </div>
-      </div>}
-
-      <div className={`${errorState !== 'none' || confirmedOrder || showConfirmModal ? 'w-full px-0 pt-0' : 'mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 md:pt-[72px] md:pl-20 md:pr-[45px]'}`}>
-        {errorState !== 'none' && (
-          <section className="relative flex min-h-[calc(100svh-0px)] overflow-hidden bg-[#0c0c0e]">
-            <img src="/concert.jpg" alt="Twenty One Pilots en concierto" className="absolute inset-y-0 left-0 h-full w-full object-cover md:w-[54%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/60 to-[#0c0c0e]/10 md:bg-gradient-to-r md:from-transparent md:via-[#0c0c0e]/35 md:to-[#0c0c0e]" />
-            <div className="relative z-10 ml-auto flex w-full flex-col justify-center px-6 py-16 md:w-[46%] md:px-[64px]">
-              <h1 className="font-display text-5xl leading-[0.94] text-white md:text-[76px]">
-                {errorState === 'sold-out' ? 'ZONA AGOTADA' : errorState === 'payment-failed' ? 'EL PAGO NO PASÓ' : 'SE ACABÓ EL TIEMPO'}
-              </h1>
-              <p className="mt-5 max-w-[460px] text-lg font-bold leading-7 text-[#f2f2f2]">
-                {errorState === 'sold-out' ? `${soldOutZoneName} ya no tiene entradas. Tribuna Clancy es la opción más cercana en precio.` : errorState === 'payment-failed' ? 'No se hizo ningún cobro. Tus entradas siguen reservadas.' : 'Tu reserva de 5 minutos terminó, pero todavía hay entradas.'}
-              </p>
-              <div className="mt-8 max-w-[460px] space-y-3 rounded-xl bg-[#16161a] p-5">
-                <div className="flex justify-between gap-4 text-base"><span className="text-[#a3a3aa]">{errorState === 'expired' ? 'Tu selección' : errorState === 'sold-out' ? 'Disponibles' : `${selectedZone.name}, ${quantity} ${quantity === 1 ? 'entrada' : 'entradas'}`}</span><span className="font-extrabold text-[#f4d23c]">{errorState === 'expired' ? `${quantity} entradas` : errorState === 'sold-out' ? `Quedan ${ZONES[3].available}` : formatMoney(totalFinal)}</span></div>
-                {errorState !== 'expired' && <div className="flex justify-between gap-4 text-base"><span className="text-[#a3a3aa]">Tu reserva</span><span className="font-extrabold text-[#f4d23c]">{formatTime(secondsLeft)}</span></div>}
+          {step === 2 && zone && (
+            <>
+              <div className="flex w-full max-w-[525px] items-center justify-between">
+                <QtyButton label="Quitar una entrada" disabled={qty <= 1} onClick={() => setQty(qty - 1)}>−</QtyButton>
+                <span aria-live="polite" className="display text-[214px] leading-[220px] md:text-[291px] md:leading-[300px]">{qty}</span>
+                <QtyButton label="Agregar una entrada" disabled={qty >= Math.min(zone.maxPerOrder, zone.available)} onClick={() => setQty(qty + 1)}>+</QtyButton>
               </div>
-              <button onClick={() => errorState === 'expired' ? handleRestartReservation() : errorState === 'sold-out' ? handleSelectZone('tribuna') : setErrorState('none')} className="mt-7 h-[64px] max-w-[460px] rounded-[14px] bg-[#d62b24] text-lg font-extrabold text-white">
-                {errorState === 'expired' ? 'Reservar de nuevo' : errorState === 'sold-out' ? 'Elegir Tribuna Clancy' : 'Intentar de nuevo'}
-              </button>
-              <button onClick={() => { setErrorState('none'); if (errorState !== 'sold-out') setStep(3); }} className="mt-4 h-[64px] max-w-[460px] rounded-[14px] border border-white bg-[#1c1c21] text-lg font-extrabold text-white">
-                {errorState === 'expired' ? 'Ver otras zonas' : errorState === 'sold-out' ? 'Ver todas las zonas' : 'Revisar mi pedido'}
-              </button>
-              <p className="mt-12 text-center text-xs text-[#8a8a92] md:text-left">Proyecto académico de la UDLA · Sitio ficticio. No es un sitio oficial.</p>
-            </div>
-          </section>
-        )}
-
-        {confirmedOrder && errorState === 'none' && (
-          <section className="relative mx-auto flex min-h-[100svh] max-w-[1440px] overflow-hidden bg-[#0c0c0e]">
-            <img src="/confirmation-figure.jpg" alt="Twenty One Pilots" className="absolute inset-y-0 right-0 h-full w-full object-cover md:top-[40px] md:h-[893px] md:w-[560px]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0c0c0e] via-[#0c0c0e]/90 to-transparent" />
-            <div className="relative z-10 w-full px-5 py-10 md:w-[65%] md:px-[80px] md:py-[60px]">
-              <h1 className="font-display max-w-[720px] text-5xl leading-[0.9] text-white md:text-[84px]">NOS VEMOS<br />EN QUITO</h1>
-              <div className="mt-8 flex flex-col gap-6 xl:flex-row xl:items-end">
-                <div className="relative w-full max-w-[350px] rounded-[18px] border border-[#3a2626] bg-gradient-to-br from-[#1b1b20] to-[#3a1919] p-5">
-                  <p className="font-display text-2xl text-white">{selectedZone.name}</p>
-                  <p className="mt-4 text-lg font-black text-[#f4d23c]">{quantity} {quantity === 1 ? 'entrada' : 'entradas'}</p>
-                  <p className="mt-2 text-xs leading-5 text-[#d4d4d8]">19 de junio de 2027 · 20:00<br />Coliseo General Rumiñahui</p>
-                  <div className="absolute right-5 top-12"><SimulatedQR code={confirmedOrder} /></div>
-                  <p className="mt-4 text-[10px] text-[#a3a3aa]">QR sin validez</p>
-                </div>
-                <div className="max-w-[280px] pb-2">
-                  <h2 className="text-xl font-extrabold leading-7 text-white">Compra confirmada.<br />Enviamos tus entradas<br />a {form.email}</h2>
-                  <p className="mt-4 text-sm font-bold text-[#f4d23c]">{confirmedOrder}</p>
-                </div>
+              <p className="text-center text-base font-bold md:text-lg">Máximo 5 por persona. Toca cuántas quieres.</p>
+              <div className="flex w-full max-w-[525px] justify-between md:gap-[11px]">
+                {[1, 2, 3, 4, 5].map((n) => {
+                  const sel = n === qty;
+                  const off = n > zone.available;
+                  return (
+                    <button key={n} type="button" disabled={off} onClick={() => setQty(n)} aria-pressed={sel}
+                      className={`flex h-[88px] w-[63px] flex-col items-center justify-center gap-[2px] rounded-[14px] transition disabled:opacity-30 md:h-[110px] md:w-[96px] ${sel ? 'border-2 border-line bg-ink text-bg' : 'border-[3px] border-[#0a0a0a] bg-card hover:bg-stone'}`}>
+                      <span className="text-[30px] font-black leading-9">{n}</span>
+                      <span className="text-xs font-bold leading-[15px]">{n === 1 ? 'entrada' : 'entradas'}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <button onClick={onExit} className="mt-8 h-[64px] w-full max-w-[330px] rounded-[14px] bg-[#1c1c21] text-lg font-extrabold text-white">Volver al inicio</button>
-              <p className="mt-12 text-xs text-[#8a8a92]">Proyecto académico de la UDLA · Sitio ficticio. No es un sitio oficial.</p>
-            </div>
-          </section>
-        )}
+            </>
+          )}
 
-        {/* STEP 1: ELIGE TU ZONA (MAPA) */}
-        {errorState === 'none' && !confirmedOrder && step === 1 && (
-          <div
-            className={`grid gap-8 lg:grid-cols-[840px_350px] lg:justify-between lg:items-start ${
-              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
-            }`}
-          >
-            <div className="text-center">
-              <h1 className="font-display text-5xl tracking-wide text-white sm:text-6xl md:text-[88px]">
-                ELIGE TU ZONA
-              </h1>
-              <p className="mt-2 text-sm text-[#a3a3aa] sm:text-base">
-                Toca una zona en el mapa del Coliseo General Rumiñahui. El precio es final.
-              </p>
-
-              <div className="mt-6">
-                <VenueMap selectedZone={selectedZoneId} onSelectZone={handleSelectZone} />
-              </div>
-
-              <p className="mt-4 text-sm font-semibold text-[#f2f2f2]">
-                Toca una zona. El precio ya incluye servicio e IVA.
-              </p>
-            </div>
-
-            <aside className="hidden min-h-[716px] flex-col lg:flex">
-              <h2 className="font-display text-[32px] font-extrabold text-[#f4d23c]">Tu pedido</h2>
-              <div className="mt-4 flex justify-between text-base">
-                <span className="text-[#a3a3aa]">Zona</span><span className="font-extrabold">Sin elegir</span>
-              </div>
-              <p className="mt-auto text-sm text-[#a3a3aa]">Elige una zona para continuar.</p>
-              <p className="mt-4 text-center text-xs leading-[18px] text-[#8a8a92]">Proyecto académico de la UDLA<br />Sitio ficticio. No es un sitio oficial.</p>
-            </aside>
-          </div>
-        )}
-
-        {/* STEP 2: ¿CUÁNTAS ENTRADAS? */}
-        {errorState === 'none' && !confirmedOrder && step === 2 && (
-          <div
-            className={`grid gap-8 lg:grid-cols-[840px_350px] lg:justify-between ${
-              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
-            }`}
-          >
-            <div>
-              <div>
-                <h1 className="font-display text-5xl text-white sm:text-6xl md:text-[64px]">
-                  ¿CUÁNTAS ENTRADAS?
-                </h1>
-              </div>
-
-              <div className="mt-6">
-                <div className="flex h-[220px] items-center justify-center gap-6 md:mt-[18px] md:h-[300px] md:justify-between md:px-[156px]">
-                  <button
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
-                    aria-label="Restar una entrada"
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1c1c21] text-white transition hover:bg-[#2a2a32] disabled:cursor-not-allowed disabled:opacity-35 md:h-[72px] md:w-[72px] md:translate-y-4"
-                  >
-                    <Minus className="h-6 w-6" />
-                  </button>
-
-                  <div className="min-w-[90px] text-center">
-                    <span className="font-display text-[180px] leading-[0.9] text-white tabular-nums md:text-[280px]">
-                      {quantity}
-                    </span>
+          {step === 3 && zone && (
+            <div className="flex w-full max-w-[525px] flex-col gap-6">
+              <div className="relative aspect-[525/354] w-full">
+                <img src="/entrada-card.png" alt="" className="absolute inset-0 h-full w-full" />
+                <div className="absolute inset-0 flex flex-col px-[5.7%] pt-[6%]">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="display text-[clamp(28px,7.5vw,54px)] leading-[1.33]">{zone.name}</p>
+                    <SmallBtn onClick={changeZone}>Cambiar</SmallBtn>
                   </div>
-
-                  <button
-                    onClick={() =>
-                      setQuantity((q) =>
-                        Math.min(selectedZone.maxPerOrder, selectedZone.available, q + 1),
-                      )
-                    }
-                    disabled={quantity >= Math.min(selectedZone.maxPerOrder, selectedZone.available)}
-                    aria-label="Sumar una entrada"
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1c1c21] text-white transition hover:bg-[#2a2a32] disabled:cursor-not-allowed disabled:opacity-35 md:h-[72px] md:w-[72px] md:translate-y-4"
-                  >
-                    <Plus className="h-6 w-6" />
-                  </button>
-                </div>
-
-                <p className="mt-7 text-center text-sm font-semibold text-[#f2f2f2] md:mt-8 md:text-lg">Máximo {selectedZone.maxPerOrder} por persona. Toca cuántas quieres.</p>
-                {/* Quick selector pills */}
-                <div className="mt-6 grid grid-cols-5 gap-2 md:mt-6 md:grid-cols-[repeat(5,88px)] md:justify-between md:gap-0">
-                  {[1, 2, 3, 4, 5].map((n) => {
-                    const active = quantity === n;
-                    const disabled = n > selectedZone.available;
-                    return (
-                      <button
-                        key={n}
-                        disabled={disabled}
-                        onClick={() => setQuantity(n)}
-                        className={`flex min-h-[64px] flex-col items-center justify-center rounded-xl border text-center transition md:min-h-[88px] ${
-                          active
-                            ? 'border-[#f4d23c] bg-[#f2f2f2] text-[#0c0c0e]'
-                            : 'border-[#2e2e34] bg-[#1c1c21] text-[#f2f2f2] hover:border-[#f4d23c]'
-                        } disabled:opacity-35`}
-                      >
-                        <span className="text-xl font-black leading-none md:text-[30px]">{n}</span>
-                        <span className="mt-1 text-[10px] font-semibold md:text-xs">
-                          {n === 1 ? 'entrada' : 'entradas'}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  <div className="mt-[12%] flex items-center justify-between gap-3 md:mt-[78px]">
+                    <p className="text-[22px] font-black md:text-[34px] md:leading-[41px]">{plural(qty)}</p>
+                    <SmallBtn onClick={() => go(2)}>Cambiar</SmallBtn>
+                  </div>
+                  <p className="mt-auto pb-[6%] text-[13px] font-semibold leading-4 md:text-[19px] md:leading-[23px]">Sábado 19 de junio de 2027, 20:00<br />Coliseo General Rumiñahui, Quito</p>
                 </div>
               </div>
-
-            </div>
-
-            <OrderSummaryPanel
-              zoneName={selectedZone.name}
-              quantity={quantity}
-              subtotal={subtotal}
-              iva={iva}
-              totalFinal={totalFinal}
-              mode="selection"
-              ctaLabel="Continuar"
-              onCta={() => goToStep(3)}
-            />
-          </div>
-        )}
-
-        {/* STEP 3: REVISA TU PEDIDO (con mini-mapa resaltado!) */}
-        {errorState === 'none' && !confirmedOrder && step === 3 && (
-          <div
-            className={`grid gap-8 lg:grid-cols-[840px_350px] lg:justify-between ${
-              stepExiting ? 'anim-fade-out' : 'anim-fade-in'
-            }`}
-          >
-            <div>
-              <h1 className="font-display text-5xl text-white sm:text-6xl md:text-[64px]">REVISA TU PEDIDO</h1>
-
-              {/* Ticket Card (matches Figma Entrada card) */}
-              <div className="ticket-notch relative mx-auto min-h-[355px] max-w-[525px] overflow-hidden rounded-3xl border border-[#3a2626] p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-4">
-                  <h2 className="font-display text-4xl text-white sm:text-5xl">
-                    {selectedZone.name.toUpperCase()}
-                  </h2>
-                  <button
-                    onClick={() => goToStep(1)}
-                    className="min-h-[48px] shrink-0 rounded-xl bg-[#1c1c21] px-5 text-sm font-extrabold text-[#f2f2f2] transition hover:bg-[#2a2a32]"
-                  >
-                    Cambiar
-                  </button>
-                </div>
-
-                <div className="my-6 border-t-2 border-dashed border-white/15" />
-
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-2xl font-black text-white sm:text-3xl">
-                    {quantity} {quantity === 1 ? 'entrada' : 'entradas'}
-                  </p>
-                  <button
-                    onClick={() => goToStep(2)}
-                    className="min-h-[48px] shrink-0 rounded-xl bg-[#1c1c21] px-5 text-sm font-extrabold text-[#f2f2f2] transition hover:bg-[#2a2a32]"
-                  >
-                    Cambiar
-                  </button>
-                </div>
-
-                <p className="mt-6 text-sm font-semibold text-[#f2f2f2] sm:text-base">
-                  {EVENT_INFO.date}
-                  <br />
-                  {EVENT_INFO.venue}
-                </p>
+              <div className="flex flex-col gap-3 md:hidden">
+                <Row k="Entradas y servicio" v={formatMoney(subtotal)} small />
+                <Row k="IVA (15%)" v={formatMoney(iva)} small />
+                <div className="flex items-center justify-between pt-2"><span className="text-[17px] font-semibold">Total final</span><span className="text-[28px] font-black">{formatMoney(total)}</span></div>
               </div>
-
-              {/* NEW: Highlighted mini-map card from Figma MCP update */}
-              <div className="mx-auto w-full max-w-[525px]"><VenueMap selectedZone={selectedZoneId} compact /></div>
-
-              {/* Mobile breakdown */}
-              <div className="space-y-2 border-t border-[#222228] pt-4 lg:hidden">
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a3a3aa]">Entradas y servicio</span>
-                  <span className="font-bold text-white">{formatMoney(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a3a3aa]">IVA (15%)</span>
-                  <span className="font-bold text-white">{formatMoney(iva)}</span>
-                </div>
-                <div className="flex justify-between border-t border-[#222228] pt-3 text-xl font-black">
-                  <span className="text-white">Total final</span>
-                  <span className="text-[#f4d23c]">{formatMoney(totalFinal)}</span>
+              <div className="flex min-h-[166px] items-center gap-[18px] rounded-2xl border border-line bg-panel px-[14px] py-4 md:gap-[26px] md:px-[18px]">
+                <MiniMap zone={zone.id} />
+                <div className="flex min-w-0 flex-col gap-[5px]">
+                  <span className="text-[11px] font-bold leading-[15px] tracking-[0.04em] text-yellow md:text-xs">TU ZONA EN EL MAPA</span>
+                  <span className="text-xl font-bold leading-6 md:text-2xl md:leading-[29px]">{zone.name}</span>
+                  <span className="text-[13px] leading-4 text-muted md:text-[15px] md:leading-[18px]">{zone.spatialHintLong}</span>
+                  <span className="mt-2 self-start rounded-md border border-yellow bg-red px-4 py-[6px] text-[11px] font-bold leading-[13px] tracking-[0.04em] text-white md:mt-[13px]">ZONA SELECCIONADA</span>
                 </div>
               </div>
-            </div>
-
-            <OrderSummaryPanel
-              zoneName={selectedZone.name}
-              quantity={quantity}
-              subtotal={subtotal}
-              iva={iva}
-              totalFinal={totalFinal}
-              mode="breakdown"
-              ctaLabel="Ir a pagar"
-              onCta={() => goToStep(4)}
-            />
-          </div>
-        )}
-
-        {/* STEP 4: PAGO */}
-        {errorState === 'none' && !confirmedOrder && step === 4 && !showConfirmModal && (
-          <form onSubmit={handleOpenConfirm} className={`grid gap-8 lg:grid-cols-[840px_350px] lg:justify-between ${stepExiting ? 'anim-fade-out' : 'anim-fade-in'}`} noValidate>
-            <div className="space-y-[52px]">
-              <div>
-                <h1 className="font-display text-5xl text-white md:text-[64px]">PAGO SIMULADO</h1>
-              </div>
-              <div className="relative mt-[56px] max-w-[525px] rounded-2xl bg-[#1c1c21] p-6 md:p-8">
-                <p className="text-lg font-extrabold text-white md:text-[22px]">Tarjeta de prueba</p>
-                <img src="/band-mark.jpg" alt="" className="absolute right-6 top-6 hidden h-[72px] w-[72px] rounded-full object-cover md:block" />
-                <p className="mt-[78px] font-mono text-2xl font-bold tracking-widest text-[#f4d23c] md:text-[36px]">•••• &nbsp;•••• &nbsp;•••• &nbsp;0000</p>
-                <p className="mt-[54px] text-sm text-[#a3a3aa]">Simulación: no escribas datos reales</p>
-              </div>
-              <div className="mt-5 w-full max-w-[350px] md:ml-[57px]">
-                <InputField label="Correo" id="email" type="email" placeholder="fan@ejemplo.com" value={form.email} error={touched.email ? formErrors.email : undefined} onChange={(value) => setForm((current) => ({ ...current, email: value }))} onBlur={() => setTouched({ email: true })} />
-                <p className="mt-2 text-sm text-[#a3a3aa]">Aquí llegarán tus entradas</p>
-              </div>
-            </div>
-            <OrderSummaryPanel zoneName={selectedZone.name} quantity={quantity} subtotal={subtotal} iva={iva} totalFinal={totalFinal} mode="selection" ctaLabel="Pagar" isSubmit disabled={!isFormValid} />
-          </form>
-        )}
-
-        {showConfirmModal && errorState === 'none' && (
-          <section className="relative mx-auto flex min-h-[100svh] max-w-[1440px] overflow-hidden bg-[#0c0c0e]">
-            <img src="/concert.jpg" alt="Twenty One Pilots en concierto" className="absolute inset-y-0 left-0 h-full w-full object-cover md:w-[54%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/70 to-transparent md:bg-gradient-to-r md:from-transparent md:via-[#0c0c0e]/50 md:to-[#0c0c0e]" />
-            <div className="relative z-10 ml-auto flex w-full flex-col justify-center px-6 py-12 md:w-[46%] md:px-[80px]">
-              <h1 className="font-display text-5xl leading-[0.94] text-white md:text-[76px]">¿CONFIRMAS?</h1>
-              <p className="mt-7 text-xl font-extrabold text-white">{selectedZone.name}, {quantity} {quantity === 1 ? 'entrada' : 'entradas'}</p>
-              <p className="font-display mt-2 text-6xl text-[#f4d23c] md:text-[84px]">{formatMoney(totalFinal).replace('.00', '')}</p>
-              <p className="mt-4 text-base font-bold text-[#f2f2f2]">Quedan {selectedZone.available} · Tu reserva: {formatTime(secondsLeft)}</p>
-              <button onClick={handlePayNow} className="mt-8 h-[72px] w-full max-w-[540px] rounded-[14px] bg-[#d62b24] text-lg font-extrabold text-white">Sí, pagar</button>
-              <button onClick={() => setShowConfirmModal(false)} className="mt-4 h-[72px] w-full max-w-[540px] rounded-[14px] border border-white bg-[#1c1c21] text-lg font-extrabold text-white">Volver a revisar</button>
-              <p className="mt-12 text-xs text-[#8a8a92]">Proyecto académico de la UDLA · Sitio ficticio. No es un sitio oficial.</p>
-            </div>
-          </section>
-        )}
-      </div>
-
-
-    </div>
-  );
-}
-
-interface OrderSummaryPanelProps {
-  zoneName: string;
-  quantity: number;
-  subtotal: number;
-  iva: number;
-  totalFinal: number;
-  mode: 'selection' | 'breakdown';
-  ctaLabel: string;
-  onCta?: () => void;
-  isSubmit?: boolean;
-  disabled?: boolean;
-}
-
-function OrderSummaryPanel({
-  quantity,
-  zoneName,
-  subtotal,
-  iva,
-  totalFinal,
-  mode,
-  ctaLabel,
-  onCta,
-  isSubmit = false,
-  disabled = false,
-}: OrderSummaryPanelProps) {
-  return (
-    <>
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:sticky lg:top-[148px] lg:flex lg:h-[717px] lg:flex-col lg:justify-between">
-        <div>
-          <p className="font-display text-[32px] font-extrabold text-[#f4d23c]">Tu pedido</p>
-          {mode === 'selection' ? (
-            <div className="mt-5 space-y-5 text-[17px]">
-              <div className="flex justify-between"><span className="text-[#a3a3aa]">Zona</span><span className="font-bold text-white">{zoneName}</span></div>
-              <div className="flex justify-between"><span className="text-[#a3a3aa]">Cantidad</span><span className="font-bold text-white">{quantity} {quantity === 1 ? 'entrada' : 'entradas'}</span></div>
-            </div>
-          ) : (
-            <div className="mt-5 space-y-6 text-[17px]">
-              <div className="flex justify-between"><span className="text-[#a3a3aa]">Entradas y servicio</span><span className="font-bold text-white">{formatMoney(subtotal)}</span></div>
-              <div className="flex justify-between"><span className="text-[#a3a3aa]">IVA (15%)</span><span className="font-bold text-white">{formatMoney(iva)}</span></div>
             </div>
           )}
-        </div>
 
-        <div className="border-t border-[#222228] pt-5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-base font-bold text-[#f2f2f2]">Total final</span>
-            <span className="font-display text-[48px] text-[#f4d23c] tabular-nums">
-              {formatMoney(totalFinal).replace('.00', '')}
-            </span>
-          </div>
-          <button
-            type={isSubmit ? 'submit' : 'button'}
-            onClick={isSubmit ? undefined : onCta}
-            disabled={disabled}
-            className="mt-5 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#d62b24] text-base font-extrabold text-white transition hover:bg-[#b9231d] disabled:opacity-40"
-          >
-            {ctaLabel}
-          </button>
-          <p className="mt-4 text-center text-[11px] leading-[18px] text-[#8a8a92]">
-            Proyecto académico de la UDLA
-            <br />
-            Sitio ficticio. No es un sitio oficial.
-          </p>
-        </div>
-      </aside>
+          {step === 4 && zone && (
+            <>
+              <div className="relative h-[150px] w-full max-w-[525px] rounded-[18px] bg-card md:h-[300px]">
+                <p className="absolute left-4 top-4 text-[15px] font-extrabold md:left-[30px] md:top-[34px] md:text-[22px] md:leading-[27px]">Tarjeta de prueba</p>
+                <img src="/marca.png" alt="" className="absolute right-4 top-4 h-10 w-10 md:right-[30px] md:top-[30px] md:h-[76px] md:w-[76px]" />
+                <p aria-label="Tarjeta de prueba terminada en 0000" className="absolute left-4 top-[66px] whitespace-pre text-lg font-extrabold text-yellow md:left-[30px] md:top-[146px] md:text-4xl md:leading-[44px]">••••  ••••  ••••  0000</p>
+                <p className="absolute bottom-4 left-4 text-[11px] font-medium text-muted md:bottom-auto md:left-[30px] md:top-[242px] md:text-[17px] md:leading-[21px]">Simulación: no escribas datos reales</p>
+              </div>
+              <div className="flex w-full max-w-[525px] flex-col gap-2 md:w-[350px]">
+                <label htmlFor="pago-correo" className="text-[13px] font-extrabold md:text-[15px] md:leading-[18px]">Correo</label>
+                <input id="pago-correo" type="email" value={email} autoComplete="email"
+                  onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmailTouched(true)}
+                  aria-invalid={emailTouched && !emailOk} aria-describedby="pago-correo-ayuda"
+                  className={`h-[54px] rounded-xl border-[1.5px] bg-field px-4 text-lg font-semibold text-ink ${emailTouched && !emailOk ? 'border-bad' : 'border-line'}`} />
+                <span id="pago-correo-ayuda" className={`text-xs font-medium md:text-[13px] md:leading-4 ${emailTouched && !emailOk ? 'font-bold text-bad' : 'text-muted'}`}>
+                  {emailTouched && !emailOk ? (email.includes('@') ? '✕ Revisa el correo. Ejemplo: fan@ejemplo.com' : '✕ Falta el @. Ejemplo: fan@ejemplo.com') : 'Aquí llegarán tus entradas'}
+                </span>
+              </div>
+              <div className="flex w-full items-center justify-between rounded-xl bg-panel px-4 py-4 md:hidden">
+                <span className="text-[15px] font-extrabold">{zone.name}</span><span className="text-[15px] font-semibold">{plural(qty)}</span>
+              </div>
+            </>
+          )}
+        </main>
 
-      {/* Mobile bottom bar (matches Figma Barra de compra) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#222228] bg-[#16161a]/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-[#a3a3aa]">
-              {quantity} {quantity === 1 ? 'entrada' : 'entradas'}
-            </p>
-            <p className="text-2xl font-black leading-none text-[#f2f2f2] tabular-nums">
-              {formatMoney(totalFinal).replace('.00', '')}
-            </p>
+        {/* Columna "Tu pedido" (computadora) */}
+        <aside className="hidden w-[440px] shrink-0 flex-col justify-between px-[45px] pb-8 pt-12 md:flex">
+          <div className="flex flex-col gap-4">
+            <h2 className="text-[32px] font-black leading-[39px] text-yellow">Tu pedido</h2>
+            {step === 3 ? (
+              <>
+                <Row k="Entradas y servicio" v={formatMoney(subtotal)} />
+                <Row k="IVA (15%)" v={formatMoney(iva)} />
+              </>
+            ) : (
+              <>
+                <Row k="Zona" v={step === 1 && !changingZone ? 'Sin elegir' : zone?.name ?? 'Sin elegir'} />
+                {step !== 1 && <Row k="Cantidad" v={plural(qty)} />}
+              </>
+            )}
           </div>
-          <button
-            type={isSubmit ? 'submit' : 'button'}
-            onClick={isSubmit ? undefined : onCta}
-            disabled={disabled}
-            className="min-h-[50px] flex-1 rounded-2xl bg-[#d62b24] px-5 text-base font-extrabold text-white transition hover:bg-[#b9231d] disabled:opacity-40"
-          >
-            {ctaLabel}
-          </button>
-        </div>
+          <div className="flex flex-col gap-4">
+            {action ? (
+              <>
+                <div className="flex h-14 items-center justify-between"><span className="text-[19px] font-semibold">Total final</span><span className="text-5xl font-black leading-[58px] text-yellow">{totalShort}</span></div>
+                <Btn onClick={action[1]} className="h-[60px]">{action[0]}</Btn>
+              </>
+            ) : (
+              <p className="text-[17px] font-semibold leading-[21px]">{changingZone ? `Toca otra zona. Guardamos tus ${plural(qty)}.` : 'Elige una zona para continuar.'}</p>
+            )}
+            <AcademicFooter />
+          </div>
+        </aside>
       </div>
-    </>
-  );
-}
 
-interface InputFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  placeholder: string;
-  type?: string;
-  error?: string;
-  className?: string;
-  onChange: (value: string) => void;
-  onBlur: () => void;
-}
-
-function InputField({
-  id,
-  label,
-  value,
-  placeholder,
-  type = 'text',
-  error,
-  className = '',
-  onChange,
-  onBlur,
-}: InputFieldProps) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-[#d4d4d8]">
-        {label}
-      </label>
-      <input
-        id={id}
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`min-h-[48px] w-full rounded-xl border bg-[#0c0c0e] px-3.5 text-sm text-white placeholder-[#6e6e77] transition ${
-          error ? 'border-[#d62b24]' : 'border-[#2e2e34] focus:border-[#f4d23c]'
-        }`}
-      />
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-[#f87171]">
-          {error}
-        </p>
+      {/* Barra de compra (celular) */}
+      {action && (
+        <div className="fixed inset-x-0 bottom-0 z-20 flex h-[84px] items-center justify-between gap-3 bg-panel pl-5 pr-3 md:hidden">
+          <div className="flex flex-col">
+            <span className="text-[13px] font-semibold leading-4 text-muted">{step === 3 ? plural(qty) : step === 4 ? 'Total final' : 'Total'}</span>
+            <span className="text-[28px] font-black leading-[34px]">{totalShort}</span>
+          </div>
+          <Btn onClick={action[1]} className="h-[60px] w-[216px]">{action[0]}</Btn>
+        </div>
       )}
     </div>
   );
 }
 
-function SimulatedQR({ code }: { code: string }) {
-  const seed = code.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 13);
-  const cells: React.ReactElement[] = [];
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 11; c++) {
-      const inFinder =
-        (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
-      const fill = inFinder || ((r * 31 + c * 17 + seed) % 3 === 0);
-      if (fill) {
-        cells.push(
-          <rect key={`${r}-${c}`} x={c * 8 + 6} y={r * 8 + 6} width="7" height="7" rx="1" fill="#0c0c0e" />,
-        );
-      }
-    }
-  }
+function Row({ k, v, small }: { k: string; v: string; small?: boolean }) {
   return (
-    <svg viewBox="0 0 100 100" className="h-24 w-24" role="img" aria-label={`Código QR de reserva ${code}`}>
-      <rect width="100" height="100" fill="#ffffff" />
-      {cells}
-    </svg>
+    <div className={`flex items-center justify-between ${small ? 'text-[15px]' : 'py-[2px] text-[17px] leading-[21px]'}`}>
+      <span className={small ? 'font-semibold text-ink' : 'font-semibold text-muted'}>{k}</span>
+      <span className="font-extrabold">{v}</span>
+    </div>
+  );
+}
+
+function QtyButton({ children, label, disabled, onClick }: { children: ReactNode; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick}
+      className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-card text-4xl font-bold transition hover:bg-stone disabled:opacity-35">
+      {children}
+    </button>
+  );
+}
+
+function SmallBtn({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="h-11 w-[96px] shrink-0 rounded-xl bg-card text-[15px] font-extrabold transition hover:bg-stone md:h-[52px] md:w-[120px] md:text-[17px]">
+      {children}
+    </button>
+  );
+}
+
+function Ticket({ zoneName, qty }: { zoneName: string; qty: number }) {
+  const MODS: [number, number, number][] = [[8, 8, 36], [56, 8, 36], [8, 20, 12], [32, 20, 12], [56, 20, 12], [80, 20, 12], [8, 32, 36], [56, 32, 36], [32, 44, 24], [68, 44, 12], [8, 56, 36], [56, 56, 12], [80, 56, 12], [8, 68, 12], [32, 68, 12], [68, 68, 24], [8, 80, 36], [56, 80, 24]];
+  return (
+    <div className="relative h-[236px] w-full max-w-[350px] shrink-0">
+      <img src="/entrada-digital.png" alt="" className="absolute inset-0 h-full w-full" />
+      <p className="display absolute left-5 top-6 text-[33px] leading-[44px]">{zoneName}</p>
+      <p className="absolute left-5 top-[108px] text-[22px] font-black leading-[27px]">{plural(qty)}</p>
+      <p className="absolute left-5 top-[142px] text-sm font-semibold leading-[17px]">19 de junio de 2027<br />20:00 · Coliseo<br />General Rumiñahui</p>
+      <p className="absolute left-5 top-[204px] text-xs font-semibold leading-[15px] text-muted">QR sin validez</p>
+      <div role="img" aria-label="Código QR ficticio" className="absolute right-5 top-[114px] h-[100px] w-[100px] bg-white">
+        {MODS.map(([l, t, w], i) => <i key={i} className="absolute h-3 bg-[#0a0a0a]" style={{ left: l, top: t, width: w }} />)}
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 node_modules
 dist
+figma-ref
 .git
-.gitignore
-README.md
+*.log

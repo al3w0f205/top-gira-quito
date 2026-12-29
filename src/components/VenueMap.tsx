@@ -1,296 +1,76 @@
 import { ZONES, type ZoneId } from '../data/tourData';
-
-interface VenueMapProps {
-  selectedZone?: ZoneId | null;
-  onSelectZone?: (zoneId: ZoneId) => void;
-  compact?: boolean;
-}
+import { ZONE_CLIPS } from './zoneClips';
 
 /**
- * Interactive Coliseo General Rumiñahui SVG map faithful to Figma Version A.
- * When `compact={true}`, renders the mini-map confirmation card used in
- * "REVISA TU PEDIDO" with the selected zone highlighted in Clancy red + yellow border.
+ * Mapa del Coliseo General Rumiñahui con las formas exactas del Figma
+ * (PC · Elige tu zona, 421 × 584). Cada zona es un PNG recortado + su etiqueta.
  */
-export function VenueMap({ selectedZone, onSelectZone, compact = false }: VenueMapProps) {
-  const byId = (id: ZoneId) => ZONES.find((z) => z.id === id)!;
+interface Shape {
+  key: string;
+  zone: ZoneId;
+  img: string;
+  box: [number, number, number, number]; // left, top, width, height
+  label: { top: number; left?: number; right?: number };
+  name: string[];
+}
 
-  if (compact) {
-    const active = selectedZone ? byId(selectedZone) : null;
-    const isSel = (id: ZoneId) => selectedZone === id;
+const SHAPES: Shape[] = [
+  { key: 'general', zone: 'general', img: '/zone-general.png', box: [2, 132, 417, 405], label: { top: 328 }, name: ['General Dema'] },
+  { key: 'tribuna', zone: 'tribuna', img: '/zone-tribuna.png', box: [81, 305, 259, 134], label: { top: 53 }, name: ['Tribuna Clancy'] },
+  { key: 'butaca-izq', zone: 'butaca-lateral', img: '/zone-butaca-izq.png', box: [44, 73, 98, 286], label: { top: 89, right: 11 }, name: ['Butaca', 'Paladin'] },
+  { key: 'butaca-der', zone: 'butaca-lateral', img: '/zone-butaca-der.png', box: [279, 75, 98, 285], label: { top: 88, left: 11 }, name: ['Butaca', 'Paladin'] },
+  { key: 'banditos', zone: 'pista-frontal', img: '/zone-banditos.png', box: [132, 105, 158, 100], label: { top: 18 }, name: ['Pista Banditos'] },
+  { key: 'trench', zone: 'pista-posterior', img: '/zone-trench.png', box: [132, 210, 158, 126], label: { top: 15 }, name: ['Pista Trench'] },
+];
 
-    const fillFor = (id: ZoneId) => (isSel(id) ? '#d62b24' : id === 'general' ? '#1a1a1f' : '#26262c');
-    const strokeFor = (id: ZoneId) => (isSel(id) ? '#f4d23c' : id === 'general' ? '#2e2e34' : '#33333a');
-    const swFor = (id: ZoneId) => (isSel(id) ? 3 : 1);
+const GLOW = 'drop-shadow(0 0 0 #f4d23c) drop-shadow(0 0 3px #f4d23c) drop-shadow(0 0 1px #f4d23c)';
 
-    return (
-      <div
-        className="flex items-center gap-4 rounded-2xl border border-[#2e2e34] bg-[#16161a] p-3.5 sm:gap-5 sm:p-4"
-        role="region"
-        aria-label={`Ubicación de tu zona: ${active?.name ?? ''}`}
-      >
-        <div className="flex h-[124px] w-[116px] shrink-0 items-center justify-center rounded-xl border border-[#292930] bg-[#0c0c0e] p-1.5 sm:h-[134px] sm:w-[128px]">
-          <svg
-            viewBox="0 0 120 130"
-            className="h-full w-full"
-            role="img"
-            aria-label={`Mini mapa del Coliseo General Rumiñahui destacando ${active?.name ?? 'ninguna zona'}`}
-          >
-            {/* Escenario */}
-            <rect x="31" y="6" width="58" height="16" rx="3" fill="#3a3a40" />
-            <text
-              x="60"
-              y="17"
-              textAnchor="middle"
-              fill="#e4e4e7"
-              fontSize="7"
-              fontWeight="700"
-              fontFamily="Inter, sans-serif"
-            >
-              ESC
-            </text>
-
-            {/* Butaca Lateral Izq */}
-            <path
-              d="M12 24 L29 29 L29 79 L14 91 Q8 65 12 24 Z"
-              fill={fillFor('butaca-lateral')}
-              stroke={strokeFor('butaca-lateral')}
-              strokeWidth={swFor('butaca-lateral')}
-            />
-            {/* Butaca Lateral Der */}
-            <path
-              d="M108 24 L91 29 L91 79 L106 91 Q112 65 108 24 Z"
-              fill={fillFor('butaca-lateral')}
-              stroke={strokeFor('butaca-lateral')}
-              strokeWidth={swFor('butaca-lateral')}
-            />
-
-            {/* Pista Frontal (Banditos) */}
-            <rect
-              x="34"
-              y="28"
-              width="52"
-              height="24"
-              rx="4"
-              fill={fillFor('pista-frontal')}
-              stroke={strokeFor('pista-frontal')}
-              strokeWidth={swFor('pista-frontal')}
-            />
-
-            {/* Pista Posterior (Trench) */}
-            <path
-              d="M34 56 H86 V67 Q86 83 60 83 Q34 83 34 67 Z"
-              fill={fillFor('pista-posterior')}
-              stroke={strokeFor('pista-posterior')}
-              strokeWidth={swFor('pista-posterior')}
-            />
-
-            {/* Tribuna Clancy */}
-            <path
-              d="M17 94 L33 82 Q60 93 87 82 L103 94 Q60 118 17 94 Z"
-              fill={fillFor('tribuna')}
-              stroke={strokeFor('tribuna')}
-              strokeWidth={swFor('tribuna')}
-            />
-
-            {/* General Dema */}
-            <path
-              d="M8 99 Q60 132 112 99"
-              fill="none"
-              stroke="#3a3a40"
-              strokeWidth="6"
-              strokeDasharray="4 3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold tracking-wider text-[#f4d23c] uppercase">
-            Tu zona en el mapa
-          </p>
-          <p className="mt-0.5 text-lg font-extrabold text-[#f2f2f2] sm:text-xl">
-            {active?.name ?? 'Selecciona una zona'}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#a3a3aa] sm:text-sm">
-            {active?.spatialHintLong ?? 'Toca una localidad en el mapa para ver su ubicación.'}
-          </p>
-          <span className="mt-2.5 inline-flex items-center rounded-md border border-[#f4d23c] bg-[#d62b24] px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
-            Zona seleccionada
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  const interactive = (id: ZoneId) => {
-    const z = byId(id);
-    const selected = selectedZone === id;
-    return {
-      role: 'button' as const,
-      tabIndex: 0,
-      'aria-label': z.soldOut
-        ? `${z.name}, $${z.price}, agotada`
-        : `${z.name}, $${z.price}, quedan ${z.available} entradas`,
-      onClick: () => onSelectZone?.(id),
-      onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelectZone?.(id);
-        }
-      },
-      className: `transition-all duration-150 outline-none ${
-        z.soldOut
-          ? 'cursor-pointer opacity-75 hover:opacity-100'
-          : 'cursor-pointer hover:brightness-115 focus-visible:brightness-125'
-      }`,
-      stroke: selected ? '#f4d23c' : id === 'general' ? '#3a3a40' : '#0c0c0e',
-      strokeWidth: selected ? 4 : 2,
-    };
-  };
-
+export function VenueMap({ selected, onSelect }: { selected: ZoneId | null; onSelect: (zone: ZoneId) => void }) {
   return (
-    <div className="mx-auto w-full max-w-[430px]">
-      <svg
-        viewBox="0 0 380 420"
-        className="h-auto w-full select-none"
-        role="group"
-        aria-label="Mapa interactivo de localidades del Coliseo General Rumiñahui"
-      >
-        {/* Outer dashed shell: General Dema (Agotada) */}
-        <path
-          d="M14 102 L48 116 C40 230 56 300 190 300 C324 300 340 230 332 116 L366 102 C376 260 350 386 190 386 C30 386 4 260 14 102 Z"
-          fill="#151519"
-          strokeDasharray="6 5"
-          {...interactive('general')}
-        />
+    <div className="relative h-[526px] w-[379px] md:h-[584px] md:w-[421px]">
+      <div className="absolute left-0 top-0 h-[584px] w-[421px] origin-top-left scale-90 md:scale-100">
+        <div className="absolute left-[116px] top-[17px] flex h-[63px] w-[190px] items-center justify-center bg-stone text-base font-extrabold">Escenario</div>
+        {SHAPES.map((s) => {
+          const zone = ZONES.find((z) => z.id === s.zone)!;
+          const isSel = selected === s.zone;
+          const [left, top, width, height] = s.box;
+          const color = zone.soldOut ? 'text-muted' : s.key === 'banditos' ? 'text-white' : 'text-ink';
+          return (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => onSelect(s.zone)}
+              aria-pressed={isSel}
+              aria-label={`${zone.name}, $${zone.price}, ${zone.soldOut ? 'agotada' : `quedan ${zone.available}`}`}
+              className={`group absolute ${color}`}
+              style={{ left, top, width, height, clipPath: `path(evenodd, '${ZONE_CLIPS[s.key]}')` }}
+            >
+              <img src={s.img} alt="" className="pointer-events-none absolute inset-0 h-full w-full transition-[filter] duration-150 group-hover:brightness-110 group-focus-visible:[filter:drop-shadow(0_0_3px_#f4d23c)_drop-shadow(0_0_2px_#f4d23c)]" style={{ filter: isSel ? GLOW : undefined }} />
+              <span className="absolute flex flex-col items-center gap-px text-center" style={{ top: s.label.top, left: s.label.left ?? 0, right: s.label.right ?? 0 }}>
+                <span className="text-[15px] font-bold leading-[18px]">{s.name.map((n, i) => <span key={i} className="block">{n}</span>)}</span>
+                <span className="text-[22px] font-black leading-[27px]">${zone.price}</span>
+                <span className="text-[13px] font-semibold leading-4">{zone.soldOut ? 'Agotada' : `Quedan ${zone.available}`}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
-        {/* Stage */}
-        <rect x="108" y="14" width="164" height="52" rx="6" fill="#3a3a40" />
-        <text
-          x="190"
-          y="46"
-          textAnchor="middle"
-          fill="#f2f2f2"
-          fontSize="16"
-          fontWeight="800"
-          fontFamily="Inter, sans-serif"
-        >
-          Escenario
-        </text>
-
-        {/* Butaca Lateral Left */}
-        <path
-          d="M52 60 L122 80 L122 232 L78 278 C46 232 38 158 52 60 Z"
-          fill="#751c17"
-          {...interactive('butaca-lateral')}
-        />
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="84" y="148" fill="#f2f2f2" fontSize="13" fontWeight="700">
-            Butaca
-          </text>
-          <text x="84" y="164" fill="#f2f2f2" fontSize="13" fontWeight="700">
-            Paladin
-          </text>
-          <text x="84" y="186" fill="#f2f2f2" fontSize="19" fontWeight="900">
-            $120
-          </text>
-          <text x="84" y="203" fill="#e5e5e7" fontSize="11" fontWeight="600">
-            Quedan 12
-          </text>
-        </g>
-
-        {/* Butaca Lateral Right */}
-        <path
-          d="M328 60 L258 80 L258 232 L302 278 C334 232 342 158 328 60 Z"
-          fill="#751c17"
-          {...interactive('butaca-lateral')}
-        />
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="296" y="148" fill="#f2f2f2" fontSize="13" fontWeight="700">
-            Butaca
-          </text>
-          <text x="296" y="164" fill="#f2f2f2" fontSize="13" fontWeight="700">
-            Paladin
-          </text>
-          <text x="296" y="186" fill="#f2f2f2" fontSize="19" fontWeight="900">
-            $120
-          </text>
-          <text x="296" y="203" fill="#e5e5e7" fontSize="11" fontWeight="600">
-            Quedan 12
-          </text>
-        </g>
-
-        {/* Pista Frontal (Pista Banditos) */}
-        <rect
-          x="128"
-          y="78"
-          width="124"
-          height="78"
-          rx="6"
-          fill="#d62b24"
-          {...interactive('pista-frontal')}
-        />
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="190" y="101" fill="#ffffff" fontSize="14" fontWeight="700">
-            Pista Banditos
-          </text>
-          <text x="190" y="128" fill="#ffffff" fontSize="24" fontWeight="900">
-            $200
-          </text>
-          <text x="190" y="145" fill="#fff1f2" fontSize="11.5" fontWeight="600">
-            Quedan 18
-          </text>
-        </g>
-
-        {/* Pista Posterior (Pista Trench) */}
-        <path
-          d="M128 164 H252 V198 C252 242 224 260 190 260 C156 260 128 242 128 198 Z"
-          fill="#a62620"
-          {...interactive('pista-posterior')}
-        />
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="190" y="189" fill="#ffffff" fontSize="14" fontWeight="700">
-            Pista Trench
-          </text>
-          <text x="190" y="216" fill="#ffffff" fontSize="24" fontWeight="900">
-            $150
-          </text>
-          <text x="190" y="234" fill="#fee2e2" fontSize="11.5" fontWeight="600">
-            Quedan 31
-          </text>
-        </g>
-
-        {/* Tribuna Clancy */}
-        <path
-          d="M84 286 L124 244 C144 268 166 276 190 276 C214 276 236 268 256 244 L296 286 C266 322 228 334 190 334 C152 334 114 322 84 286 Z"
-          fill="#3a3a40"
-          {...interactive('tribuna')}
-        />
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="190" y="287" fill="#f2f2f2" fontSize="13.5" fontWeight="700">
-            Tribuna Clancy
-          </text>
-          <text x="190" y="308" fill="#f2f2f2" fontSize="20" fontWeight="900">
-            $80
-          </text>
-          <text x="190" y="323" fill="#e5e5e7" fontSize="10.5" fontWeight="600">
-            Quedan 24
-          </text>
-        </g>
-
-        {/* General Dema Label */}
-        <g className="pointer-events-none" fontFamily="Inter, sans-serif" textAnchor="middle">
-          <text x="190" y="357" fill="#a3a3aa" fontSize="13.5" fontWeight="700">
-            General Dema
-          </text>
-          <text x="190" y="378" fill="#a3a3aa" fontSize="20" fontWeight="900">
-            $40
-          </text>
-          <text x="190" y="394" fill="#8a8a92" fontSize="11.5" fontWeight="600">
-            Agotada
-          </text>
-        </g>
-      </svg>
+/** Mini mapa de "Revisa tu pedido" con la zona resaltada. */
+export function MiniMap({ zone }: { zone: ZoneId }) {
+  const on = (id: ZoneId) => (zone === id ? 'border-2 border-yellow bg-red' : 'bg-[#26262c]');
+  return (
+    <div aria-hidden="true" className="relative h-[134px] w-32 shrink-0 rounded-[10px] border border-[#29292e] bg-bg">
+      <div className="absolute left-[35px] top-[9px] flex h-4 w-[58px] items-center justify-center rounded-[3px] bg-stone text-[8px] font-bold text-[#d9d9d9]">ESC</div>
+      <div className={`absolute left-[39px] top-[31px] h-6 w-[50px] rounded ${on('pista-frontal')}`} />
+      <div className={`absolute left-[39px] top-[60px] h-6 w-[50px] rounded ${on('pista-posterior')}`} />
+      <div className={`absolute left-[11px] top-[30px] h-[55px] w-[22px] rounded ${on('butaca-lateral')}`} />
+      <div className={`absolute left-[95px] top-[30px] h-[55px] w-[22px] rounded ${on('butaca-lateral')}`} />
+      <div className={`absolute left-[22px] top-[90px] h-6 w-[84px] rounded-md ${on('tribuna')}`} />
+      <div className="absolute left-3 top-[119px] h-[10px] w-[104px] rounded-[3px] bg-[#1a1a1e]" />
     </div>
   );
 }

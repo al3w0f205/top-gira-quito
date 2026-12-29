@@ -2,15 +2,18 @@
 
 @theme {
   --color-bg: #0c0c0e;
-  --color-surface: #16161a;
-  --color-surface-2: #1c1c21;
-  --color-border: #2e2e34;
-  --color-clancy-red: #d62b24;
-  --color-clancy-red-dark: #961e1a;
-  --color-clancy-yellow: #f4d23c;
+  --color-panel: #16161a;
+  --color-field: #141417;
+  --color-card: #1c1c21;
+  --color-line: #2e2e34;
+  --color-stone: #3a3a40;
+  --color-red: #d62b24;
+  --color-yellow: #f4d23c;
   --color-ink: #f2f2f2;
   --color-muted: #a3a3aa;
-  --color-dim: #6e6e77;
+  --color-dim: #8a8a92;
+  --color-ok: #5fd38a;
+  --color-bad: #ff6b5e;
   --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
@@ -20,143 +23,37 @@
     font-family: var(--font-sans);
     background-color: var(--color-bg);
     color: var(--color-ink);
-    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
   }
-
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
   button:focus-visible,
   a:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-clancy-yellow);
+  input:focus-visible {
+    outline: 2px solid var(--color-yellow);
     outline-offset: 2px;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+/* Títulos tipo afiche (Anton), como los del Figma. En una capa para que las utilidades puedan cambiar tamaño e interlineado. */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1;
   }
 }
 
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
+.anim-in { animation: fade-in 0.28s ease-out both; }
 
-@keyframes backdropIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes modalPop {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes drawerSlideIn {
-  from {
-    opacity: 0.6;
-    transform: translateX(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes pulseRing {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
-}
-
-.anim-fade-in {
-  animation: fadeInUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.anim-fade-out {
-  animation: fadeOut 0.17s ease-in both;
-}
-
-.anim-backdrop {
-  animation: backdropIn 0.22s ease-out both;
-}
-
-.anim-modal {
-  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.anim-drawer {
-  animation: drawerSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.anim-stagger-1 { animation-delay: 0.04s; }
-.anim-stagger-2 { animation-delay: 0.1s; }
-.anim-stagger-3 { animation-delay: 0.16s; }
-.anim-stagger-4 { animation-delay: 0.22s; }
-
-.ticket-notch {
-  background-image: linear-gradient(135deg, #1b1b20 0%, #3a1919 100%);
-  position: relative;
-}
-
-.ticket-notch::before,
-.ticket-notch::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background-color: #0c0c0e;
-  transform: translateY(-50%);
-  z-index: 2;
-}
-
-.ticket-notch::before {
-  left: -12px;
-}
-
-.ticket-notch::after {
-  right: -12px;
-}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.vinyl-spin { animation: spin-slow 6s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  .anim-in, .vinyl-spin { animation: none; }
 }
