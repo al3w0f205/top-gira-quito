@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  /* Las vistas de PC del Figma necesitan al menos ~1200 px; debajo se usa la de celular */
+  --breakpoint-md: 75rem;
   --color-bg: #0c0c0e;
   --color-panel: #16161a;
   --color-field: #141417;

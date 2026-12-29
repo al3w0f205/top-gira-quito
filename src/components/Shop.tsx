@@ -61,7 +61,7 @@ export function ProductDetail({ product, onAdd }: { product: MerchProduct; onAdd
             ))}
           </div>
         </fieldset>
-        <div className="fixed inset-x-0 bottom-0 z-20 bg-panel p-3 md:static md:mt-11 md:w-[500px] md:bg-bg md:px-4 md:py-4">
+        <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[720px] bg-panel p-3 md:static md:max-w-none md:mt-11 md:w-[500px] md:bg-bg md:px-4 md:py-4">
           <button type="button" onClick={() => onAdd(product, size)} className="h-[60px] w-full bg-card text-lg font-extrabold transition hover:bg-stone md:h-[68px]">Agregar al carrito</button>
         </div>
         <p className="mt-6 text-[15px] font-semibold md:text-lg">Retiras tu prenda el día del concierto.</p>

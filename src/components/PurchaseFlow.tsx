@@ -328,7 +328,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
 
       {/* Barra de compra (celular) */}
       {action && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex h-[84px] items-center justify-between gap-3 bg-panel pl-5 pr-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 mx-auto flex h-[84px] max-w-[720px] items-center justify-between gap-3 bg-panel pl-5 pr-3 md:hidden">
           <div className="flex flex-col">
             <span className="text-[13px] font-semibold leading-4 text-muted">{step === 3 ? plural(qty) : step === 4 ? 'Total final' : 'Total'}</span>
             <span className="text-[28px] font-black leading-[34px]">{totalShort}</span>

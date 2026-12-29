@@ -57,7 +57,7 @@ export default function App() {
 
   const { page, id } = route;
   if (page === 'inicio') return <Home onNavigate={(p) => go(p)} />;
-  if (page === 'comprar') return <PurchaseFlow onExit={() => go('inicio')} />;
+  if (page === 'comprar') return <div className="mx-auto max-w-[720px] md:max-w-none"><PurchaseFlow onExit={() => go('inicio')} /></div>;
 
   const shopping = page === 'tienda' || page === 'carrito';
   const album = page === 'discografia' && id ? ALBUMS.find((a) => a.id === id) ?? null : null;
@@ -71,7 +71,7 @@ export default function App() {
         onBack={back}
         action={shopping ? { label: `Carrito (${cartCount})`, onClick: () => go('carrito') } : { label: 'Entradas', onClick: () => go('comprar') }}
       />
-      <main key={`${page}/${id ?? ''}`}>
+      <main key={`${page}/${id ?? ''}`} className="mx-auto max-w-[720px] md:max-w-none">
         {page === 'discografia' && <Discography album={album} onOpen={(a) => go('discografia', a?.id)} />}
         {page === 'tienda' && (product ? <ProductDetail product={product} onAdd={addToCart} /> : <ShopList onOpen={(p) => go('tienda', p.id)} />)}
         {page === 'carrito' && (
