@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { EVENT_INFO, TOTAL_AVAILABLE, ZONES, formatMoney, formatTime, type ZoneId } from '../data/tourData';
 import { MiniMap, VenueMap } from './VenueMap';
-import { AcademicFooter, BackButton, BandMark, Btn, FitTitle } from './ui';
+import { AcademicFooter, Backdrop, BackButton, BandMark, Btn, FitTitle } from './ui';
 
 type Step = 1 | 2 | 3 | 4;
 type Screen = 'steps' | 'confirmar' | 'confirmada' | 'agotada' | 'pago-fallido' | 'expirada';
@@ -203,7 +203,8 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
         <div className="absolute left-0 top-[3px] h-[3px] bg-red transition-all duration-300 md:top-1 md:h-1" style={{ width: `${step * 25}%` }} />
       </div>
 
-      <div className="flex flex-1 flex-col md:flex-row">
+      <div className="relative isolate flex flex-1 flex-col md:flex-row">
+        <Backdrop src="/cinta-precaucion.jpg" fade="up" className="inset-x-0 bottom-0 h-[62%] md:right-[440px]" imgClassName="object-[50%_30%]" opacity={0.5} />
         <main key={step} className="anim-in flex flex-1 flex-col items-center gap-[18px] px-5 pb-32 pt-[22px] md:gap-6 md:px-10 md:pb-6 md:pt-10">
           <FitTitle className="w-full leading-[78px] md:w-[520px] md:leading-[117px]">{title.text}</FitTitle>
 
@@ -312,6 +313,13 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
               </>
             )}
           </div>
+          <figure className="relative overflow-hidden rounded-[14px]">
+            <img src="/hero-desktop.jpg" alt="Los dos integrantes de la banda, uno con gorra roja" className="h-[190px] w-full object-cover object-[50%_22%]" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-[linear-gradient(180deg,rgba(12,12,14,0),rgba(12,12,14,0.92)_55%)] px-4 pb-4 pt-12">
+              <span className="display text-[26px] tracking-[0.06em] text-yellow">El reencuentro</span>
+              <span className="text-sm font-bold leading-[18px]">Sábado 19 de junio de 2027, 20:00<br />Coliseo General Rumiñahui, Quito</span>
+            </figcaption>
+          </figure>
           <div className="flex flex-col gap-4">
             {action ? (
               <>

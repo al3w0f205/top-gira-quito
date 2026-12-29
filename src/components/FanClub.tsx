@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { AcademicFooter } from './ui';
+import { AcademicFooter, Backdrop } from './ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,22 +22,27 @@ export function FanClub({ onTickets, onHome }: { onTickets: () => void; onHome: 
 
   if (done) {
     return (
-      <section className="anim-in mx-auto flex max-w-[1440px] flex-col px-5 pb-6 pt-8 md:min-h-[816px] md:flex-row md:items-center md:gap-10 md:px-10 md:pt-0">
-        <h1 className="display text-[110px] leading-[0.86] md:w-[390px] md:shrink-0 md:text-[min(190px,13vw)] md:leading-[0.86]">Ya eres<br />del club</h1>
-        <div className="mt-8 flex flex-col md:mt-0 md:w-[440px]">
-          <p className="text-[22px] font-extrabold leading-[27px] md:text-[26px] md:leading-[31px]">Hola, {name.trim().split(/\s+/)[0]}. Enviamos tu confirmación a {email.trim()}</p>
-          <button type="button" onClick={onTickets} className="mt-8 h-[60px] bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Comprar entradas</button>
-          <button type="button" onClick={onHome} className="mt-4 h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Volver al inicio</button>
-          <AcademicFooter className="mt-10" />
+      <section className="anim-in relative isolate flex flex-col md:min-h-[816px] md:flex-row">
+        <Backdrop src="/club-duo.jpg" className="inset-x-0 top-0 h-[460px] md:hidden" imgClassName="object-[50%_20%]" opacity={0.75} />
+        <img src="/club-duo.jpg" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[42%]" />
+        <div className="flex flex-col px-5 pb-6 pt-[220px] md:flex-1 md:justify-center md:px-[90px] md:pt-0">
+          <h1 className="display text-[110px] leading-[0.86] md:text-[min(150px,10vw)]">Ya eres<br />del club</h1>
+          <div className="mt-8 flex flex-col md:mt-10 md:w-[440px]">
+            <p className="text-[22px] font-extrabold leading-[27px] md:text-[26px] md:leading-[31px]">Hola, {name.trim().split(/\s+/)[0]}. Enviamos tu confirmación a {email.trim()}</p>
+            <button type="button" onClick={onTickets} className="mt-8 h-[60px] bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Comprar entradas</button>
+            <button type="button" onClick={onHome} className="mt-4 h-[60px] border-2 border-white bg-card text-lg font-extrabold transition hover:bg-stone md:h-[72px]">Volver al inicio</button>
+            <AcademicFooter className="mt-10" />
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="anim-in flex flex-col md:min-h-[816px] md:flex-row">
+    <section className="anim-in relative isolate flex flex-col md:min-h-[816px] md:flex-row">
+      <Backdrop src="/club-duo.jpg" className="inset-x-0 top-0 h-[360px] md:hidden" imgClassName="object-[50%_18%]" opacity={0.6} />
       <img src="/club-duo.jpg" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[47.9%]" />
-      <form noValidate onSubmit={submit} className="flex flex-col gap-[14px] px-5 pb-6 pt-5 md:w-[540px] md:gap-6 md:pl-[110px] md:pt-[60px] md:box-content">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-[14px] px-5 pb-6 pt-[150px] md:w-[540px] md:gap-6 md:pl-[110px] md:pt-[60px] md:box-content">
         <h1 className="display text-[64px] leading-[90px] md:text-[100px] md:leading-[134px]">Club de fans</h1>
         <p className="text-[17px] font-bold leading-[21px] md:text-[21px] md:leading-[25px]">Entérate primero de preventas y fechas. Es gratis.</p>
         <Field id="club-nombre" label="Nombre" value={name} placeholder="Escribe tu nombre" autoComplete="name"

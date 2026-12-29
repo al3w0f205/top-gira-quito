@@ -6,6 +6,7 @@ import { SiteHeader, type Page } from './components/SiteHeader';
 import { Discography } from './components/Discography';
 import { Cart, ProductDetail, ShopList, type CartItem } from './components/Shop';
 import { FanClub } from './components/FanClub';
+import { Backdrop } from './components/ui';
 
 /* Rutas con hash (#/tienda, #/discografia/vessel…) para que funcionen atrás/adelante del navegador y los enlaces directos */
 interface Route { page: Page; id?: string }
@@ -63,8 +64,17 @@ export default function App() {
   const album = page === 'discografia' && id ? ALBUMS.find((a) => a.id === id) ?? null : null;
   const product = page === 'tienda' && id ? MERCH_PRODUCTS.find((p) => p.id === id) ?? null : null;
 
+  const TOP = 'inset-x-0 top-0 h-[clamp(380px,52vw,680px)]';
+  const backdrop =
+    album ? <Backdrop src={album.cover} className={TOP} imgClassName="scale-110 blur-2xl" opacity={0.55} />
+    : page === 'discografia' ? <Backdrop src="/concert.jpg" className={TOP} imgClassName="object-[50%_40%]" opacity={0.5} />
+    : page === 'tienda' ? <Backdrop src="/club-duo.jpg" className={TOP} imgClassName="object-[50%_25%]" opacity={0.4} />
+    : page === 'carrito' ? <Backdrop src="/hero-desktop.jpg" className={TOP} imgClassName="object-[50%_22%]" opacity={0.4} />
+    : null;
+
   return (
-    <div className="min-h-svh">
+    <div className="relative isolate min-h-svh">
+      {backdrop}
       <SiteHeader
         active={page}
         onNavigate={(p) => go(p)}

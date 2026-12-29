@@ -79,3 +79,21 @@ export function FitTitle({ children, className = '' }: { children: ReactNode; cl
     </h1>
   );
 }
+
+/**
+ * Foto de la banda de fondo, oscurecida y fundida hacia el negro para que el texto encima se lea.
+ * El contenedor padre debe tener `relative isolate`.
+ */
+export function Backdrop({ src, className = '', imgClassName = '', opacity = 0.45, fade = 'down' }: {
+  src: string; className?: string; imgClassName?: string; opacity?: number; fade?: 'down' | 'up';
+}) {
+  const shade = fade === 'down'
+    ? 'bg-[linear-gradient(180deg,rgba(12,12,14,0.55)_0%,rgba(12,12,14,0.15)_35%,rgba(12,12,14,0.7)_72%,#0c0c0e_100%)]'
+    : 'bg-[linear-gradient(0deg,rgba(12,12,14,0.35)_0%,rgba(12,12,14,0.2)_35%,rgba(12,12,14,0.75)_72%,#0c0c0e_100%)]';
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute -z-10 overflow-hidden ${className}`}>
+      <img src={src} alt="" className={`h-full w-full object-cover ${imgClassName}`} style={{ opacity }} />
+      <div className={`absolute inset-0 ${shade}`} />
+    </div>
+  );
+}

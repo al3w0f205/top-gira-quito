@@ -113,7 +113,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
         <h1 className="display text-[80px] leading-[90px] md:text-[108px] md:leading-[135px]">Tu carrito</h1>
         <ul className="mt-[18px] flex flex-col gap-4 md:mt-[41px] md:max-w-[800px]">
           {items.map((item) => (
-            <li key={item.key} className="flex overflow-hidden rounded-[14px] bg-card md:rounded-none md:bg-bg">
+            <li key={item.key} className="flex overflow-hidden rounded-[14px] bg-card md:rounded-[18px] md:bg-card/70 md:backdrop-blur-sm">
               <img src={item.product.image} alt={item.product.name} className="h-[120px] w-[120px] shrink-0 object-cover md:h-[260px] md:w-[260px]" />
               <div className="flex flex-1 flex-col justify-between gap-3 p-3 md:p-[30px]">
                 <div className="flex items-start justify-between gap-3">

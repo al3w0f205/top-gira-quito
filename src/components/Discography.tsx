@@ -12,7 +12,7 @@ function AlbumGrid({ onOpen }: { onOpen: (a: Album) => void }) {
   return (
     <section className="anim-in mx-auto flex max-w-[1440px] flex-col gap-[18px] px-5 pb-6 pt-5 md:flex-row md:gap-[60px] md:px-20 md:pb-10 md:pt-[72px]">
       <div className="md:w-[460px] md:shrink-0 md:pt-2">
-        <h1 className="display text-[80px] leading-[90px] md:text-[96px] md:leading-[118px]">Discografía</h1>
+        <h1 className="display text-[min(80px,19vw)] leading-[90px] md:text-[96px] md:leading-[118px]">Discografía</h1>
         <p className="mt-7 hidden text-[22px] font-semibold leading-[27px] md:block">Toca un disco para ver sus<br />canciones y una vista previa.</p>
         <AcademicFooter className="mt-[230px] hidden w-[230px] md:flex" />
       </div>
