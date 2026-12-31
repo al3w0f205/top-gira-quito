@@ -282,7 +282,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
               </div>
               <div className="flex w-full max-w-[525px] flex-col gap-2 md:w-[350px]">
                 <label htmlFor="pago-correo" className="text-[13px] font-extrabold md:text-[15px] md:leading-[18px]">Correo</label>
-                <input id="pago-correo" type="email" value={email} autoComplete="email"
+                <input id="pago-correo" type="email" value={email} autoComplete="email" maxLength={254} spellCheck={false}
                   onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmailTouched(true)}
                   aria-invalid={emailTouched && !emailOk} aria-describedby="pago-correo-ayuda"
                   className={`h-[54px] rounded-xl border-[1.5px] bg-field px-4 text-lg font-semibold text-ink ${emailTouched && !emailOk ? 'border-bad' : 'border-line'}`} />

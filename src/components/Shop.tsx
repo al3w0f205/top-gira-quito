@@ -28,9 +28,9 @@ export function ShopList({ onOpen }: { onOpen: (p: MerchProduct) => void }) {
 function ProductCard({ product, onOpen, big }: { product: MerchProduct; onOpen: (p: MerchProduct) => void; big?: boolean }) {
   return (
     <button type="button" onClick={() => onOpen(product)}
-      className={`group flex flex-col overflow-hidden text-left transition duration-200 hover:-translate-y-1 hover:shadow-[0_0_0_2px_#f4d23c,0_18px_40px_-16px_rgba(0,0,0,.8)] ${big ? 'col-span-2 rounded-[18px] bg-card md:col-span-1 md:row-span-2 md:rounded-none md:bg-bg' : 'rounded-[18px] bg-card'}`}>
+      className={`anim-in group flex flex-col overflow-hidden text-left transition duration-200 hover:-translate-y-1 hover:shadow-[0_0_0_2px_#f4d23c,0_18px_40px_-16px_rgba(0,0,0,.8)] ${big ? 'col-span-2 rounded-[18px] bg-card md:col-span-1 md:row-span-2 md:rounded-none md:bg-bg' : 'rounded-[18px] bg-card'}`}>
       <span className={`flex justify-center overflow-hidden ${big ? 'md:px-5 md:py-[6px]' : 'md:h-[226px] md:pt-[2px]'}`}>
-        <img src={product.image} alt={product.name} className={`aspect-square object-cover transition duration-200 group-hover:scale-[1.03] ${big ? 'w-full' : 'w-full md:h-[222px] md:w-[222px]'}`} />
+        <img src={product.image} alt={product.name} loading="lazy" decoding="async" className={`aspect-square object-cover transition duration-200 group-hover:scale-[1.03] ${big ? 'w-full' : 'w-full md:h-[222px] md:w-[222px]'}`} />
       </span>
       <span className="flex flex-col px-[10px] py-2 md:h-16 md:flex-row md:items-center md:justify-between md:px-4 md:py-0">
         <b className="text-[13px] font-extrabold leading-4 group-hover:text-yellow md:text-lg md:leading-[22px]">{product.name}</b>
@@ -114,7 +114,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
         <ul className="mt-[18px] flex flex-col gap-4 md:mt-[41px] md:max-w-[800px]">
           {items.map((item) => (
             <li key={item.key} className="flex overflow-hidden rounded-[14px] bg-card md:rounded-[18px] md:bg-card/70 md:backdrop-blur-sm">
-              <img src={item.product.image} alt={item.product.name} className="h-[120px] w-[120px] shrink-0 object-cover md:h-[260px] md:w-[260px]" />
+              <img src={item.product.image} alt={item.product.name} loading="lazy" decoding="async" className="h-[120px] w-[120px] shrink-0 object-cover md:h-[260px] md:w-[260px]" />
               <div className="flex flex-1 flex-col justify-between gap-3 p-3 md:p-[30px]">
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-[15px] font-black leading-[18px] md:text-[26px] md:leading-[31px]">{item.product.name}{item.qty > 1 ? ` × ${item.qty}` : ''}</span>

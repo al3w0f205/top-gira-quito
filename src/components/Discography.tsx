@@ -17,10 +17,10 @@ function AlbumGrid({ onOpen }: { onOpen: (a: Album) => void }) {
         <AcademicFooter className="mt-[230px] hidden w-[230px] md:flex" />
       </div>
       <ul className="grid grid-cols-2 gap-x-[14px] gap-y-[18px] md:w-[752px] md:grid-cols-3 md:gap-x-4 md:gap-y-[30px]">
-        {ALBUMS.map((a) => (
-          <li key={a.id}>
+        {ALBUMS.map((a, i) => (
+          <li key={a.id} className="anim-in" style={{ animationDelay: `${i * 45}ms` }}>
             <button type="button" onClick={() => onOpen(a)} className="group flex w-full flex-col gap-[3px] text-left md:gap-1">
-              <span className="block aspect-square overflow-hidden transition duration-200 group-hover:shadow-[0_0_0_3px_#f4d23c]"><img src={a.cover} alt={`Portada del disco ${a.title}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.06]" /></span>
+              <span className="block aspect-square overflow-hidden transition duration-200 group-hover:shadow-[0_0_0_3px_#f4d23c]"><img src={a.cover} alt={`Portada del disco ${a.title}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.06]" /></span>
               <span className="mt-[5px] text-base font-extrabold leading-[19px] group-hover:text-yellow md:mt-[6px] md:text-[19px] md:leading-[23px]">{a.title}</span>
               <span className="text-sm font-semibold leading-[17px] text-yellow md:text-base md:leading-[19px]">{a.year}</span>
             </button>

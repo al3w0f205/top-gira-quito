@@ -66,7 +66,7 @@ function Field({ id, label, value, onChange, onBlur, placeholder, hint, state, t
   return (
     <div className="flex flex-col gap-[7px]">
       <label htmlFor={id} className="text-[15px] font-extrabold leading-[19px] md:text-base">{label}</label>
-      <input id={id} type={type} value={value} placeholder={placeholder} autoComplete={autoComplete}
+      <input id={id} type={type} value={value} maxLength={type === 'email' ? 254 : 60} placeholder={placeholder} autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
         aria-invalid={state === 'bad'} aria-describedby={`${id}-ayuda`}
         className={`h-[54px] w-full rounded-xl border-[1.5px] bg-field px-4 text-lg font-bold text-ink placeholder:font-medium placeholder:text-ink md:w-[350px] ${state === 'bad' ? 'border-bad' : 'border-line'}`} />

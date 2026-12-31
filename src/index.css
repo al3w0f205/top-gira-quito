@@ -51,13 +51,16 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.anim-in { animation: fade-in 0.28s ease-out both; }
+.anim-in { animation: fade-in 0.38s cubic-bezier(.22,.61,.36,1) backwards; }
+html { scroll-behavior: smooth; }
 
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .vinyl-spin { animation: spin-slow 6s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-in, .vinyl-spin { animation: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
 /* ---------- Hovers de botones ----------
