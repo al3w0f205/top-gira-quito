@@ -153,7 +153,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
 function BigMessage({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col px-5 pb-6 pt-8 md:min-h-[816px] md:flex-row md:items-center md:gap-[42px] md:px-10 md:pb-10 md:pt-0">
-      <h1 className="display text-[110px] leading-[0.86] md:w-[680px] md:shrink-0 md:text-[min(220px,15vw)] md:leading-[0.85]">{title}</h1>
+      <h1 className="display text-[min(110px,29vw)] leading-[0.86] md:w-[680px] md:shrink-0 md:text-[min(220px,15vw)] md:leading-[0.85]">{title}</h1>
       <div className="mt-8 flex flex-col md:mt-0 md:max-w-[480px]">
         {children}
         <AcademicFooter className="mt-10" />

@@ -27,8 +27,8 @@ const GLOW = 'drop-shadow(0 0 0 #f4d23c) drop-shadow(0 0 3px #f4d23c) drop-shado
 
 export function VenueMap({ selected, onSelect }: { selected: ZoneId | null; onSelect: (zone: ZoneId) => void }) {
   return (
-    <div className="zoom-pc relative h-[526px] w-[379px] md:h-[584px] md:w-[421px]">
-      <div className="absolute left-0 top-0 h-[584px] w-[421px] origin-top-left scale-90 md:scale-100">
+    <div className="zoom-pc relative h-[526px] w-[379px] max-[390px]:h-[432px] max-[390px]:w-[312px] md:h-[584px] md:w-[421px]">
+      <div className="absolute left-0 top-0 h-[584px] w-[421px] origin-top-left scale-90 max-[390px]:scale-[.74] md:scale-100">
         <div className="absolute left-[116px] top-[17px] flex h-[63px] w-[190px] items-center justify-center bg-stone text-base font-extrabold">Escenario</div>
         {SHAPES.map((s) => {
           const zone = ZONES.find((z) => z.id === s.zone)!;

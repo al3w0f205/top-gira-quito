@@ -94,7 +94,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
       <section className="anim-in flex min-h-svh flex-col md:min-h-[900px] md:flex-row">
         <img src="/confirm-band.webp" alt="Los dos integrantes de la banda: uno con gorra roja y ojos pintados, el otro con las manos manchadas de negro" className="h-[360px] w-full object-cover object-top md:h-auto md:w-[52.8%]" />
         <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-[70px] md:pb-10 md:pt-[130px]">
-          <h1 className="display text-[58px] leading-[1.1] md:text-[100px] md:leading-[185px]">¿Confirmas?</h1>
+          <h1 className="display text-[min(58px,15vw)] leading-[1.1] md:text-[100px] md:leading-[185px]">¿Confirmas?</h1>
           <div className="mt-6 flex items-center justify-between gap-4 md:mt-10 md:block">
             <p className="text-[17px] font-extrabold md:text-[26px] md:leading-[31px]">{zone.name}, {plural(qty)}</p>
             <p className="text-[34px] font-black leading-tight text-yellow md:text-[84px] md:leading-[102px]">{formatMoney(total).replace('.00', '')}</p>
