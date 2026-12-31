@@ -23,8 +23,13 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
   const [qty, setQty] = useState(2);
   const [changingZone, setChangingZone] = useState(false);
   const [seconds, setSeconds] = useState(EVENT_INFO.reservationSeconds);
-  const [email, setEmail] = useState('fan@ejemplo.com');
+  const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
+  // Datos de pago de PRUEBA: solo viven en memoria, nunca se guardan ni se envían a ningún sitio.
+  const [pay4, setPay4] = useState({ nombre: '', cedula: '', tarjeta: '', exp: '', cvv: '' });
+  const [payTouched, setPayTouched] = useState<Record<string, boolean>>({});
+  const setField = (k: keyof typeof pay4, v: string) => setPay4((p) => ({ ...p, [k]: v }));
+  const touch = (k: string) => setPayTouched((t) => ({ ...t, [k]: true }));
   const [simulateFailure] = useState(() => new URLSearchParams(window.location.search).get('error') === 'pago');
 
   const zone = useMemo(() => ZONES.find((z) => z.id === zoneId) ?? null, [zoneId]);
@@ -33,6 +38,20 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
   const subtotal = total / (1 + EVENT_INFO.ivaRate);
   const iva = total - subtotal;
   const emailOk = EMAIL_RE.test(email.trim());
+  const payOk = {
+    nombre: pay4.nombre.trim().length >= 3,
+    cedula: pay4.cedula.length === 10,
+    tarjeta: pay4.tarjeta.replace(/\s/g, '').length === 16,
+    exp: /^(0[1-9]|1[0-2])\/\d{2}$/.test(pay4.exp),
+    cvv: pay4.cvv.length === 3,
+  };
+  const formOk = emailOk && Object.values(payOk).every(Boolean);
+  const fillDemo = () => {
+    setPay4({ nombre: 'Estudiante Prueba', cedula: '1700000000', tarjeta: '4242 4242 4242 4242', exp: '12/30', cvv: '123' });
+    setEmail('fan@ejemplo.com');
+    setPayTouched({});
+    setEmailTouched(false);
+  };
 
   // Temporizador real de la reserva (5:00). Se detiene al confirmar o al expirar.
   const timerRunning = screen === 'steps' || screen === 'confirmar' || screen === 'pago-fallido' || screen === 'agotada';
@@ -169,7 +188,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
     1: null,
     2: ['Continuar', () => go(3)],
     3: ['Ir a pagar', () => go(4)],
-    4: ['Pagar', () => { setEmailTouched(true); if (emailOk) { setScreen('confirmar'); top(); } }],
+    4: ['Pagar', () => { setEmailTouched(true); setPayTouched({ nombre: true, cedula: true, tarjeta: true, exp: true, cvv: true }); if (formOk) { setScreen('confirmar'); top(); } }],
   };
   const action = nextAction[step];
   const totalShort = formatMoney(total).replace('.00', '');
@@ -274,22 +293,36 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
 
           {step === 4 && zone && (
             <>
-              <div className="relative h-[150px] w-full max-w-[525px] rounded-[18px] bg-card md:h-[300px]">
-                <p className="absolute left-4 top-4 text-[15px] font-extrabold md:left-[30px] md:top-[34px] md:text-[22px] md:leading-[27px]">Tarjeta de prueba</p>
-                <img src="/marca.png" alt="" className="absolute right-4 top-4 h-10 w-10 md:right-[30px] md:top-[30px] md:h-[76px] md:w-[76px]" />
-                <p aria-label="Tarjeta de prueba terminada en 0000" className="absolute left-4 top-[66px] whitespace-pre text-lg font-extrabold text-yellow md:left-[30px] md:top-[146px] md:text-4xl md:leading-[44px]">••••  ••••  ••••  0000</p>
-                <p className="absolute bottom-4 left-4 text-[11px] font-medium text-muted md:bottom-auto md:left-[30px] md:top-[242px] md:text-[17px] md:leading-[21px]">Simulación: no escribas datos reales</p>
+              <div className="relative h-[150px] w-full max-w-[525px] rounded-[18px] bg-card md:h-[220px]">
+                <p className="absolute left-4 top-4 text-[15px] font-extrabold md:left-[30px] md:top-[26px] md:text-[20px] md:leading-[24px]">Tarjeta de prueba</p>
+                <img src="/marca.png" alt="" className="absolute right-4 top-4 h-10 w-10 md:right-[30px] md:top-[22px] md:h-[64px] md:w-[64px]" />
+                <p aria-hidden="true" className="absolute left-4 top-[62px] whitespace-pre text-lg font-extrabold tabular-nums text-yellow md:left-[30px] md:top-[100px] md:text-[32px] md:leading-[40px]">{(pay4.tarjeta || '•••• •••• •••• ••••')}</p>
+                <p className="absolute bottom-4 left-4 right-4 flex justify-between text-[11px] font-medium text-muted md:bottom-[22px] md:left-[30px] md:right-[30px] md:text-[15px]"><span className="truncate">{pay4.nombre.trim() || 'NOMBRE APELLIDO'}</span><span>{pay4.exp || 'MM/AA'}</span></p>
               </div>
-              <div className="flex w-full max-w-[525px] flex-col gap-2 md:w-[350px]">
-                <label htmlFor="pago-correo" className="text-[13px] font-extrabold md:text-[15px] md:leading-[18px]">Correo</label>
-                <input id="pago-correo" type="email" value={email} autoComplete="email" maxLength={254} spellCheck={false}
-                  onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmailTouched(true)}
-                  aria-invalid={emailTouched && !emailOk} aria-describedby="pago-correo-ayuda"
-                  className={`h-[54px] rounded-xl border-[1.5px] bg-field px-4 text-lg font-semibold text-ink ${emailTouched && !emailOk ? 'border-bad' : 'border-line'}`} />
-                <span id="pago-correo-ayuda" className={`text-xs font-medium md:text-[13px] md:leading-4 ${emailTouched && !emailOk ? 'font-bold text-bad' : 'text-muted'}`}>
-                  {emailTouched && !emailOk ? (email.includes('@') ? '✕ Revisa el correo. Ejemplo: fan@ejemplo.com' : '✕ Falta el @. Ejemplo: fan@ejemplo.com') : 'Aquí llegarán tus entradas'}
-                </span>
+              <p className="w-full max-w-[525px] rounded-xl border border-yellow/60 bg-panel px-4 py-3 text-[13px] font-semibold leading-[18px] text-yellow md:text-[14px]">
+                Simulación para una tarea: escribe datos FALSOS. No uses tu cédula ni tu tarjeta reales. Nada se guarda ni se envía.
+              </p>
+              <div className="grid w-full max-w-[525px] grid-cols-2 gap-x-3 gap-y-4">
+                <Field id="pago-nombre" label="Nombre completo" className="col-span-2" value={pay4.nombre} placeholder="Estudiante Prueba" maxLength={60} autoComplete="off"
+                  error={payTouched.nombre && !payOk.nombre ? '✕ Escribe un nombre (mínimo 3 letras)' : ''} help="Como en una tarjeta de prueba"
+                  onChange={(v) => setField('nombre', v.replace(/[^\p{L}\s'.-]/gu, ''))} onBlur={() => touch('nombre')} />
+                <Field id="pago-cedula" label="Cédula" className="col-span-2 md:col-span-1" value={pay4.cedula} placeholder="1700000000" maxLength={10} inputMode="numeric" autoComplete="off"
+                  error={payTouched.cedula && !payOk.cedula ? '✕ Deben ser 10 números' : ''} help="10 números inventados"
+                  onChange={(v) => setField('cedula', v.replace(/\D/g, '').slice(0, 10))} onBlur={() => touch('cedula')} />
+                <Field id="pago-correo" label="Correo" type="email" className="col-span-2 md:col-span-1" value={email} placeholder="fan@ejemplo.com" maxLength={254} autoComplete="off"
+                  error={emailTouched && !emailOk ? (email.includes('@') ? '✕ Revisa el correo. Ejemplo: fan@ejemplo.com' : '✕ Falta el @. Ejemplo: fan@ejemplo.com') : ''} help="Aquí llegarán tus entradas"
+                  onChange={setEmail} onBlur={() => setEmailTouched(true)} />
+                <Field id="pago-tarjeta" label="Número de tarjeta" className="col-span-2" value={pay4.tarjeta} placeholder="4242 4242 4242 4242" maxLength={19} inputMode="numeric" autoComplete="off"
+                  error={payTouched.tarjeta && !payOk.tarjeta ? '✕ Deben ser 16 números' : ''} help="16 números de prueba"
+                  onChange={(v) => setField('tarjeta', v.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))} onBlur={() => touch('tarjeta')} />
+                <Field id="pago-exp" label="Vence" value={pay4.exp} placeholder="12/30" maxLength={5} inputMode="numeric" autoComplete="off"
+                  error={payTouched.exp && !payOk.exp ? '✕ Usa MM/AA, ej. 12/30' : ''} help="Mes y año"
+                  onChange={(v) => { const d = v.replace(/\D/g, '').slice(0, 4); setField('exp', d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d); }} onBlur={() => touch('exp')} />
+                <Field id="pago-cvv" label="CVV" value={pay4.cvv} placeholder="123" maxLength={3} inputMode="numeric" autoComplete="off"
+                  error={payTouched.cvv && !payOk.cvv ? '✕ Deben ser 3 números' : ''} help="3 números inventados"
+                  onChange={(v) => setField('cvv', v.replace(/\D/g, '').slice(0, 3))} onBlur={() => touch('cvv')} />
               </div>
+              <Btn variant="dark" onClick={fillDemo} className="h-12 w-full max-w-[525px] text-base">Rellenar con datos de prueba</Btn>
               <div className="flex w-full items-center justify-between rounded-xl bg-panel px-4 py-4 md:hidden">
                 <span className="text-[15px] font-extrabold">{zone.name}</span><span className="text-[15px] font-semibold">{plural(qty)}</span>
               </div>
@@ -386,6 +419,23 @@ function Ticket({ zoneName, qty }: { zoneName: string; qty: number }) {
       <div role="img" aria-label="Código QR ficticio" className="absolute right-5 top-[114px] h-[100px] w-[100px] bg-white">
         {MODS.map(([l, t, w], i) => <i key={i} className="absolute h-3 bg-[#0a0a0a]" style={{ left: l, top: t, width: w }} />)}
       </div>
+    </div>
+  );
+}
+
+function Field({ id, label, value, onChange, onBlur, error, help, placeholder, maxLength, type = 'text', inputMode, autoComplete, className = '' }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; onBlur: () => void; error: string; help: string;
+  placeholder: string; maxLength: number; type?: 'text' | 'email'; inputMode?: 'numeric'; autoComplete: string; className?: string;
+}) {
+  return (
+    <div className={`flex flex-col gap-2 ${className}`}>
+      <label htmlFor={id} className="text-[13px] font-extrabold md:text-[15px] md:leading-[18px]">{label}</label>
+      <input id={id} type={type} value={value} placeholder={placeholder} maxLength={maxLength} inputMode={inputMode} autoComplete={autoComplete}
+        autoCorrect="off" autoCapitalize="off" spellCheck={false}
+        onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
+        aria-invalid={!!error} aria-describedby={`${id}-ayuda`}
+        className={`h-[54px] w-full rounded-xl border-[1.5px] bg-field px-4 text-lg font-semibold text-ink placeholder:font-medium placeholder:text-dim ${error ? 'border-bad' : 'border-line'}`} />
+      <span id={`${id}-ayuda`} className={`text-xs font-medium md:text-[13px] md:leading-4 ${error ? 'font-bold text-bad' : 'text-muted'}`}>{error || help}</span>
     </div>
   );
 }
