@@ -10,7 +10,7 @@ export function Discography({ album, onOpen }: { album: Album | null; onOpen: (a
 
 function AlbumGrid({ onOpen }: { onOpen: (a: Album) => void }) {
   return (
-    <section className="anim-in mx-auto flex max-w-[1440px] flex-col gap-[18px] px-5 pb-6 pt-5 md:flex-row md:gap-[60px] md:px-20 md:pb-10 md:pt-[72px]">
+    <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col gap-[18px] px-5 pb-6 pt-5 md:flex-row md:gap-[60px] md:px-20 md:pb-10 md:pt-[72px]">
       <div className="md:w-[460px] md:shrink-0 md:pt-2">
         <h1 className="display text-[min(80px,19vw)] leading-[90px] md:text-[96px] md:leading-[118px]">Discografía</h1>
         <p className="mt-7 hidden text-[22px] font-semibold leading-[27px] md:block">Toca un disco para ver sus<br />canciones y una vista previa.</p>
@@ -83,7 +83,7 @@ function AlbumDetail({ album }: { album: Album }) {
   const fmt = (s: number) => `0:${String(s).padStart(2, '0')}`;
 
   return (
-    <section className="anim-in mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-6 pt-5 md:flex-row md:items-start md:gap-[60px] md:px-20 md:pb-10 md:pt-24">
+    <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-6 pt-5 md:flex-row md:items-start md:gap-[60px] md:px-20 md:pb-10 md:pt-24">
       <div className="relative h-[146px] w-[216px] shrink-0 md:mt-[54px] md:h-[500px] md:w-[700px]">
         <div aria-hidden="true" className={`absolute left-[70px] top-0 h-[146px] w-[146px] rounded-full md:left-[200px] md:h-[500px] md:w-[500px] ${playing ? 'vinyl-spin' : ''}`}
           style={{ background: 'repeating-radial-gradient(circle, #111114 0 9px, #2a2a2e 9px 10px), #111114' }}>

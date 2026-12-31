@@ -15,19 +15,19 @@ interface Shape {
 }
 
 const SHAPES: Shape[] = [
-  { key: 'general', zone: 'general', img: '/zone-general.png', box: [2, 132, 417, 405], label: { top: 328 }, name: ['General Dema'] },
-  { key: 'tribuna', zone: 'tribuna', img: '/zone-tribuna.png', box: [81, 305, 259, 134], label: { top: 53 }, name: ['Tribuna Clancy'] },
-  { key: 'butaca-izq', zone: 'butaca-lateral', img: '/zone-butaca-izq.png', box: [44, 73, 98, 286], label: { top: 89, right: 11 }, name: ['Butaca', 'Paladin'] },
-  { key: 'butaca-der', zone: 'butaca-lateral', img: '/zone-butaca-der.png', box: [279, 75, 98, 285], label: { top: 88, left: 11 }, name: ['Butaca', 'Paladin'] },
-  { key: 'banditos', zone: 'pista-frontal', img: '/zone-banditos.png', box: [132, 105, 158, 100], label: { top: 18 }, name: ['Pista Banditos'] },
-  { key: 'trench', zone: 'pista-posterior', img: '/zone-trench.png', box: [132, 210, 158, 126], label: { top: 15 }, name: ['Pista Trench'] },
+  { key: 'general', zone: 'general', img: '/zone-general.webp', box: [2, 132, 417, 405], label: { top: 328 }, name: ['General Dema'] },
+  { key: 'tribuna', zone: 'tribuna', img: '/zone-tribuna.webp', box: [81, 305, 259, 134], label: { top: 53 }, name: ['Tribuna Clancy'] },
+  { key: 'butaca-izq', zone: 'butaca-lateral', img: '/zone-butaca-izq.webp', box: [44, 73, 98, 286], label: { top: 89, right: 11 }, name: ['Butaca', 'Paladin'] },
+  { key: 'butaca-der', zone: 'butaca-lateral', img: '/zone-butaca-der.webp', box: [279, 75, 98, 285], label: { top: 88, left: 11 }, name: ['Butaca', 'Paladin'] },
+  { key: 'banditos', zone: 'pista-frontal', img: '/zone-banditos.webp', box: [132, 105, 158, 100], label: { top: 18 }, name: ['Pista Banditos'] },
+  { key: 'trench', zone: 'pista-posterior', img: '/zone-trench.webp', box: [132, 210, 158, 126], label: { top: 15 }, name: ['Pista Trench'] },
 ];
 
 const GLOW = 'drop-shadow(0 0 0 #f4d23c) drop-shadow(0 0 3px #f4d23c) drop-shadow(0 0 1px #f4d23c)';
 
 export function VenueMap({ selected, onSelect }: { selected: ZoneId | null; onSelect: (zone: ZoneId) => void }) {
   return (
-    <div className="relative h-[526px] w-[379px] md:h-[584px] md:w-[421px]">
+    <div className="zoom-pc relative h-[526px] w-[379px] md:h-[584px] md:w-[421px]">
       <div className="absolute left-0 top-0 h-[584px] w-[421px] origin-top-left scale-90 md:scale-100">
         <div className="absolute left-[116px] top-[17px] flex h-[63px] w-[190px] items-center justify-center bg-stone text-base font-extrabold">Escenario</div>
         {SHAPES.map((s) => {

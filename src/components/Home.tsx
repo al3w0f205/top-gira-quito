@@ -14,7 +14,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
       {/* Celular (Figma 01 Inicio, 390 px) */}
       <section className="relative lg:hidden">
         <div className="relative h-[clamp(506px,66vw,720px)] overflow-hidden">
-          <img src="/hero-mobile.jpg" alt="Los dos integrantes de Twenty One Pilots: uno con gorra roja y ojos pintados, el otro cubriéndose la cara con las manos manchadas de negro" className="absolute inset-0 h-full w-full object-cover object-top sm:object-[50%_38%]" />
+          <img src="/hero-mobile.webp" alt="Los dos integrantes de Twenty One Pilots: uno con gorra roja y ojos pintados, el otro cubriéndose la cara con las manos manchadas de negro" className="absolute inset-0 h-full w-full object-cover object-top sm:object-[50%_38%]" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,12,14,0)_40%,rgba(12,12,14,0.55)_70%,#0c0c0e_100%)]" />
           <div className="absolute left-[5.1vw] right-[4vw] top-[14px] flex items-center justify-between">
             <BandMark size={40} />
@@ -48,7 +48,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
       {/* Computadora (Figma PC · Inicio). La foto empieza en la mitad y el texto se ajusta a su columna: nada se solapa. */}
       <section className="relative hidden min-h-[max(100svh,640px)] overflow-hidden lg:block">
         <div className="absolute inset-y-0 left-1/2 right-0">
-          <img src="/hero-desktop.jpg" alt="Los dos integrantes de Twenty One Pilots: uno con gorra roja y ojos pintados, el otro cubriéndose la cara con las manos manchadas de negro" className="h-full w-full object-cover object-top" />
+          <img src="/hero-desktop.webp" alt="Los dos integrantes de Twenty One Pilots: uno con gorra roja y ojos pintados, el otro cubriéndose la cara con las manos manchadas de negro" className="h-full w-full object-cover object-top" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,12,14,0.35)_0%,rgba(12,12,14,0)_14%,rgba(12,12,14,0)_78%,rgba(12,12,14,0.85)_100%)]" />
         </div>
         <div className="relative flex min-h-[max(100svh,640px)] w-1/2 flex-col pb-12 pl-[clamp(40px,5.6vw,80px)] pr-[clamp(32px,3.4vw,56px)] pt-4">

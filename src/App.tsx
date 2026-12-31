@@ -67,9 +67,9 @@ export default function App() {
   const TOP = 'inset-x-0 top-0 h-[clamp(380px,52vw,680px)]';
   const backdrop =
     album ? <Backdrop src={album.cover} className={TOP} imgClassName="scale-110 blur-2xl" opacity={0.55} />
-    : page === 'discografia' ? <Backdrop src="/concert.jpg" className={TOP} imgClassName="object-[50%_40%]" opacity={0.5} />
-    : page === 'tienda' ? <Backdrop src="/club-duo.jpg" className={TOP} imgClassName="object-[50%_25%]" opacity={0.4} />
-    : page === 'carrito' ? <Backdrop src="/hero-desktop.jpg" className={TOP} imgClassName="object-[50%_22%]" opacity={0.4} />
+    : page === 'discografia' ? <Backdrop src="/concert.webp" className={TOP} imgClassName="object-[50%_40%]" opacity={0.5} />
+    : page === 'tienda' ? <Backdrop src="/club-duo.webp" className={TOP} imgClassName="object-[50%_25%]" opacity={0.4} />
+    : page === 'carrito' ? <Backdrop src="/hero-desktop.webp" className={TOP} imgClassName="object-[50%_22%]" opacity={0.4} />
     : null;
 
   return (

@@ -109,3 +109,9 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .btn-red, .btn-dark, .btn-outline, .btn-icon, .btn-chip { transform: none !important; }
 }
+
+/* Aprovecha pantallas grandes: el JS de main.tsx fija --z (1 a 1.5) según el ancho y el alto de la ventana.
+   Se aplica solo a los bloques de contenido (no a las pantallas de 100svh) y solo en vista de PC. */
+@media (min-width: 75rem) {
+  .zoom-pc { zoom: var(--z, 1); }
+}

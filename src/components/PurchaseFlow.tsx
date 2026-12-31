@@ -92,7 +92,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
   if (screen === 'confirmar' && zone) {
     return (
       <section className="anim-in flex min-h-svh flex-col md:min-h-[900px] md:flex-row">
-        <img src="/confirm-band.jpg" alt="Los dos integrantes de la banda: uno con gorra roja y ojos pintados, el otro con las manos manchadas de negro" className="h-[360px] w-full object-cover object-top md:h-auto md:w-[52.8%]" />
+        <img src="/confirm-band.webp" alt="Los dos integrantes de la banda: uno con gorra roja y ojos pintados, el otro con las manos manchadas de negro" className="h-[360px] w-full object-cover object-top md:h-auto md:w-[52.8%]" />
         <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-[70px] md:pb-10 md:pt-[130px]">
           <h1 className="display text-[58px] leading-[1.1] md:text-[100px] md:leading-[185px]">¿Confirmas?</h1>
           <div className="mt-6 flex items-center justify-between gap-4 md:mt-10 md:block">
@@ -114,7 +114,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
   if (screen === 'confirmada' && zone) {
     return (
       <section className="anim-in relative min-h-svh overflow-hidden md:min-h-[900px]">
-        <img src="/confirm-duo.png" alt="Los dos integrantes de la banda en blanco y negro, uno con pasamontañas y una cadena" className="pointer-events-none absolute right-0 top-[150px] h-[420px] w-auto opacity-90 md:right-10 md:top-10 md:h-[893px] md:w-[560px] md:object-contain md:object-top md:opacity-100" />
+        <img src="/confirm-duo.webp" alt="Los dos integrantes de la banda en blanco y negro, uno con pasamontañas y una cadena" className="pointer-events-none absolute right-0 top-[150px] h-[420px] w-auto opacity-90 md:right-10 md:top-10 md:h-[893px] md:w-[560px] md:object-contain md:object-top md:opacity-100" />
         <div className="relative px-5 pb-8 pt-8 md:max-w-[880px] md:pl-20 md:pt-[70px]">
           <h1 className="display text-[72px] leading-[0.9] md:text-[170px] md:leading-[150px]">Nos vemos<br />en Quito</h1>
           <div className="mt-6 flex flex-col-reverse gap-6 md:mt-[50px] md:flex-row md:gap-10">
@@ -158,7 +158,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
     return (
       <section className="anim-in flex min-h-svh flex-col md:min-h-[900px] md:flex-row">
         <div className="relative h-[420px] overflow-hidden md:h-auto md:w-[54%]">
-          <img src="/cinta-precaucion.jpg" alt="Público en un concierto, iluminado en tonos rojizos" className="absolute left-0 top-[-40px] h-[330px] w-full object-cover md:top-[-70px] md:h-[500px] md:w-[780px] md:max-w-none" />
+          <img src="/cinta-precaucion.webp" alt="Público en un concierto, iluminado en tonos rojizos" className="absolute left-0 top-[-40px] h-[330px] w-full object-cover md:top-[-70px] md:h-[500px] md:w-[780px] md:max-w-none" />
           <h1 className="display absolute bottom-6 left-5 text-[64px] leading-[0.93] md:bottom-[72px] md:left-20 md:text-[min(112px,7.8vw)] md:leading-[0.91]">{E.title}</h1>
         </div>
         <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-0 md:pb-10 md:pl-5 md:pr-10 md:pt-[190px]">
@@ -223,7 +223,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
       </div>
 
       <div className="relative isolate flex flex-1 flex-col md:flex-row">
-        <Backdrop src="/cinta-precaucion.jpg" fade="up" className="inset-x-0 bottom-0 h-[62%] md:right-[440px]" imgClassName="object-[50%_30%]" opacity={0.5} />
+        <Backdrop src="/cinta-precaucion.webp" fade="up" className="inset-x-0 bottom-0 h-[62%] md:right-[440px]" imgClassName="object-[50%_30%]" opacity={0.5} />
         <main key={step} className="anim-in flex flex-1 flex-col items-center gap-[18px] px-5 pb-32 pt-[22px] md:gap-6 md:px-10 md:pb-6 md:pt-10">
           <FitTitle className="w-full leading-[78px] md:w-[520px] md:leading-[117px]">{title.text}</FitTitle>
 
@@ -261,7 +261,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
           {step === 3 && zone && (
             <div className="flex w-full max-w-[525px] flex-col gap-6">
               <div className="relative aspect-[525/354] w-full">
-                <img src="/entrada-card.png" alt="" className="absolute inset-0 h-full w-full" />
+                <img src="/entrada-card.webp" alt="" className="absolute inset-0 h-full w-full" />
                 <div className="absolute inset-0 flex flex-col px-[5.7%] pt-[6%]">
                   <div className="flex items-center justify-between gap-3">
                     <p className="display text-[clamp(28px,7.5vw,54px)] leading-[1.33]">{zone.name}</p>
@@ -347,7 +347,7 @@ export function PurchaseFlow({ onExit }: { onExit: () => void }) {
             )}
           </div>
           <figure className="relative overflow-hidden rounded-[14px]">
-            <img src="/hero-desktop.jpg" alt="Los dos integrantes de la banda, uno con gorra roja" className="h-[190px] w-full object-cover object-[50%_22%]" />
+            <img src="/hero-desktop.webp" alt="Los dos integrantes de la banda, uno con gorra roja" className="h-[190px] w-full object-cover object-[50%_22%]" />
             <figcaption className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-[linear-gradient(180deg,rgba(12,12,14,0),rgba(12,12,14,0.92)_55%)] px-4 pb-4 pt-12">
               <span className="display text-[26px] tracking-[0.06em] text-yellow">El reencuentro</span>
               <span className="text-sm font-bold leading-[18px]">Sábado 19 de junio de 2027, 20:00<br />Coliseo General Rumiñahui, Quito</span>
@@ -411,7 +411,7 @@ function Ticket({ zoneName, qty }: { zoneName: string; qty: number }) {
   const MODS: [number, number, number][] = [[8, 8, 36], [56, 8, 36], [8, 20, 12], [32, 20, 12], [56, 20, 12], [80, 20, 12], [8, 32, 36], [56, 32, 36], [32, 44, 24], [68, 44, 12], [8, 56, 36], [56, 56, 12], [80, 56, 12], [8, 68, 12], [32, 68, 12], [68, 68, 24], [8, 80, 36], [56, 80, 24]];
   return (
     <div className="relative h-[236px] w-full max-w-[350px] shrink-0">
-      <img src="/entrada-digital.png" alt="" className="absolute inset-0 h-full w-full" />
+      <img src="/entrada-digital.webp" alt="" className="absolute inset-0 h-full w-full" />
       <p className="display absolute left-5 top-6 text-[33px] leading-[44px]">{zoneName}</p>
       <p className="absolute left-5 top-[108px] text-[22px] font-black leading-[27px]">{plural(qty)}</p>
       <p className="absolute left-5 top-[142px] text-sm font-semibold leading-[17px]">19 de junio de 2027<br />20:00 · Coliseo<br />General Rumiñahui</p>

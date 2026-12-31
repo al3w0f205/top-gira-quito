@@ -10,7 +10,7 @@ const SIZES = ['S', 'M', 'L'];
 export function ShopList({ onOpen }: { onOpen: (p: MerchProduct) => void }) {
   const [hero, ...rest] = MERCH_PRODUCTS;
   return (
-    <section className="anim-in mx-auto max-w-[1440px] px-5 pb-6 pt-5 md:px-20 md:pt-8">
+    <section className="anim-in zoom-pc mx-auto max-w-[1440px] px-5 pb-6 pt-5 md:px-20 md:pt-8">
       <div className="flex flex-wrap items-baseline gap-x-[30px] gap-y-2">
         <h1 className="display text-[80px] leading-[90px]">Tienda</h1>
         <p className="hidden text-lg font-bold leading-[22px] md:block">Precios ficticios. Toca una prenda para ver tallas.</p>
@@ -44,7 +44,7 @@ function ProductCard({ product, onOpen, big }: { product: MerchProduct; onOpen: 
 export function ProductDetail({ product, onAdd }: { product: MerchProduct; onAdd: (p: MerchProduct, size: string) => void }) {
   const [size, setSize] = useState('M');
   return (
-    <section className="anim-in mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-28 pt-5 md:flex-row md:gap-20 md:px-[60px] md:pb-10 md:pt-12">
+    <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-28 pt-5 md:flex-row md:gap-20 md:px-[60px] md:pb-10 md:pt-12">
       <img src={product.image} alt={product.name} className="aspect-square w-full bg-white object-cover md:h-[720px] md:w-[720px] md:shrink-0" />
       <div className="flex flex-col md:pt-[62px]">
         <h1 className="text-[22px] font-extrabold md:whitespace-pre-line md:text-[46px] md:font-black md:leading-[56px]">{product.name.replace(/^(\S+) /, '$1\n')}</h1>
@@ -108,7 +108,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
   const count = items.reduce((n, i) => n + i.qty, 0);
   const total = items.reduce((n, i) => n + i.qty * i.product.price, 0);
   return (
-    <section className="anim-in mx-auto flex max-w-[1440px] flex-col md:min-h-[816px] md:flex-row">
+    <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col md:min-h-[816px] md:flex-row">
       <div className="flex-1 px-5 pt-5 md:px-20 md:pt-16">
         <h1 className="display text-[80px] leading-[90px] md:text-[108px] md:leading-[135px]">Tu carrito</h1>
         <ul className="mt-[18px] flex flex-col gap-4 md:mt-[41px] md:max-w-[800px]">
@@ -152,7 +152,7 @@ export function Cart({ items, done, onChangeSize, onRemove, onClear, onFinish, o
 
 function BigMessage({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="anim-in mx-auto flex max-w-[1440px] flex-col px-5 pb-6 pt-8 md:min-h-[816px] md:flex-row md:items-center md:gap-[42px] md:px-10 md:pb-10 md:pt-0">
+    <section className="anim-in zoom-pc mx-auto flex max-w-[1440px] flex-col px-5 pb-6 pt-8 md:min-h-[816px] md:flex-row md:items-center md:gap-[42px] md:px-10 md:pb-10 md:pt-0">
       <h1 className="display text-[110px] leading-[0.86] md:w-[680px] md:shrink-0 md:text-[min(220px,15vw)] md:leading-[0.85]">{title}</h1>
       <div className="mt-8 flex flex-col md:mt-0 md:max-w-[480px]">
         {children}

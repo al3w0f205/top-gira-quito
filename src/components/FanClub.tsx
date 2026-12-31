@@ -22,9 +22,9 @@ export function FanClub({ onTickets, onHome }: { onTickets: () => void; onHome: 
 
   if (done) {
     return (
-      <section className="anim-in relative isolate flex flex-col md:min-h-[816px] md:flex-row">
-        <Backdrop src="/club-duo.jpg" className="inset-x-0 top-0 h-[460px] md:hidden" imgClassName="object-[50%_20%]" opacity={0.75} />
-        <img src="/club-duo.jpg" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[42%]" />
+      <section className="anim-in zoom-pc relative isolate flex flex-col md:min-h-[816px] md:flex-row">
+        <Backdrop src="/club-duo.webp" className="inset-x-0 top-0 h-[460px] md:hidden" imgClassName="object-[50%_20%]" opacity={0.75} />
+        <img src="/club-duo.webp" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[42%]" />
         <div className="flex flex-col px-5 pb-6 pt-[220px] md:flex-1 md:justify-center md:px-[90px] md:pt-0">
           <h1 className="display text-[110px] leading-[0.86] md:text-[min(150px,10vw)]">Ya eres<br />del club</h1>
           <div className="mt-8 flex flex-col md:mt-10 md:w-[440px]">
@@ -39,9 +39,9 @@ export function FanClub({ onTickets, onHome }: { onTickets: () => void; onHome: 
   }
 
   return (
-    <section className="anim-in relative isolate flex flex-col md:min-h-[816px] md:flex-row">
-      <Backdrop src="/club-duo.jpg" className="inset-x-0 top-0 h-[360px] md:hidden" imgClassName="object-[50%_18%]" opacity={0.6} />
-      <img src="/club-duo.jpg" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[47.9%]" />
+    <section className="anim-in zoom-pc relative isolate flex flex-col md:min-h-[816px] md:flex-row">
+      <Backdrop src="/club-duo.webp" className="inset-x-0 top-0 h-[360px] md:hidden" imgClassName="object-[50%_18%]" opacity={0.6} />
+      <img src="/club-duo.webp" alt="Los dos integrantes de la banda sobre fondo rojo, uno con gorro rojo" className="hidden object-cover md:block md:h-[816px] md:w-[47.9%]" />
       <form noValidate onSubmit={submit} className="flex flex-col gap-[14px] px-5 pb-6 pt-[150px] md:w-[540px] md:gap-6 md:pl-[110px] md:pt-[60px] md:box-content">
         <h1 className="display text-[64px] leading-[90px] md:text-[100px] md:leading-[134px]">Club de fans</h1>
         <p className="text-[17px] font-bold leading-[21px] md:text-[21px] md:leading-[25px]">Entérate primero de preventas y fechas. Es gratis.</p>
